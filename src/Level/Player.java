@@ -670,6 +670,7 @@ public abstract class Player extends GameObject
         {
             keyLocker.lockKey(DAMAGE_KEY);
             health--;
+            playHurtSound();
 
             if (health <= 0)
             {
@@ -961,7 +962,7 @@ public abstract class Player extends GameObject
                     landingDustPending = false;
                 }
                 momentumY = 0;
-               // velocityY = 0;
+                velocityY = 0;
                 airGroundState = AirGroundState.GROUND;
                 recoilY = 0;
                 jumpForce = 0;
@@ -1016,6 +1017,7 @@ public abstract class Player extends GameObject
             invincibilityTimer = INVINCIBILITY_DURATION;
             if (damage > 0)
             {
+                playHurtSound();
                 spawnDamageParticles();
             }
             if (health == 0)
@@ -1035,6 +1037,7 @@ public abstract class Player extends GameObject
             {
                 health--;
                 invincibilityTimer = INVINCIBILITY_DURATION;
+                playHurtSound();
                 spawnDamageParticles();
                 float playerCenterX = getX() + getWidth() / 2f;
                 float playerCenterY = getY() + getHeight() / 2f;
@@ -1111,6 +1114,12 @@ public abstract class Player extends GameObject
                 listener.onLevelCompleted();
             }
         }
+    }
+
+    private void playHurtSound()
+    {
+        int soundNumber = ThreadLocalRandom.current().nextInt(1, 4);
+        AudioManager.getInstance().playSoundEffect("hurt" + soundNumber + ".wav");
     }
 
     // if player has died, this will be the update cycle

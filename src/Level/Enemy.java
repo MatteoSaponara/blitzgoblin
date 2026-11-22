@@ -100,6 +100,11 @@ public class Enemy extends MapEntity {
         AudioManager.getInstance().playSoundEffect("bustflesh" + soundNumber + ".wav");
     }
 
+    protected final void playHurtSound() {
+        int soundNumber = ThreadLocalRandom.current().nextInt(1, 4);
+        AudioManager.getInstance().playSoundEffect("hurt" + soundNumber + ".wav");
+    }
+
     protected boolean hasBlood() {
         return true;
     }
