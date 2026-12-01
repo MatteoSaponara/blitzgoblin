@@ -22,6 +22,32 @@ public class CommonTileset extends Tileset {
         super(ImageLoader.load(imageFileName), Config.TILE_ART_SIZE, Config.TILE_ART_SIZE, Config.TILE_SCALE);
     }
 
+    protected int getFlowerFrameDelay() {
+        return 65;
+    }
+
+    protected int[] getYellowFlowerFrameColumns() {
+        return new int[] {2, 3, 2, 4};
+    }
+
+    protected int[] getPurpleFlowerFrameColumns() {
+        return new int[] {3, 4, 3, 5};
+    }
+
+    protected TileType getTreeTrunkTileType() {
+        return TileType.NOT_PASSABLE;
+    }
+
+    private Frame[] createFlowerFrames(int row, int[] columns) {
+        Frame[] frames = new Frame[columns.length];
+        for (int i = 0; i < columns.length; i++) {
+            frames[i] = new FrameBuilder(getSubImage(row, columns[i]), getFlowerFrameDelay())
+                    .withScale(tileScale)
+                    .build();
+        }
+        return frames;
+    }
+
     @Override
     public ArrayList<MapTileBuilder> defineTiles() {
         ArrayList<MapTileBuilder> mapTiles = new ArrayList<>();
@@ -108,7 +134,7 @@ public class CommonTileset extends Tileset {
                 .build();
 
         MapTileBuilder treeTrunkTile = new MapTileBuilder(treeTrunkFrame)
-                .withTileType(TileType.NOT_PASSABLE);
+                .withTileType(getTreeTrunkTileType());
 
         mapTiles.add(treeTrunkTile);
 
@@ -123,40 +149,14 @@ public class CommonTileset extends Tileset {
         mapTiles.add(treeTopLeavesTile);
 
         // yellow flower
-        Frame[] yellowFlowerFrames = new Frame[] {
-                new FrameBuilder(getSubImage(1, 2), 65)
-                        .withScale(tileScale)
-                        .build(),
-                new FrameBuilder(getSubImage(1, 3), 65)
-                        .withScale(tileScale)
-                        .build(),
-                new FrameBuilder(getSubImage(1, 2), 65)
-                        .withScale(tileScale)
-                        .build(),
-                new FrameBuilder(getSubImage(1, 4), 65)
-                        .withScale(tileScale)
-                        .build()
-        };
+        Frame[] yellowFlowerFrames = createFlowerFrames(1, getYellowFlowerFrameColumns());
 
         MapTileBuilder yellowFlowerTile = new MapTileBuilder(yellowFlowerFrames);
 
         mapTiles.add(yellowFlowerTile);
 
         // purple flower
-        Frame[] purpleFlowerFrames = new Frame[] {
-                new FrameBuilder(getSubImage(0, 3), 65)
-                        .withScale(tileScale)
-                        .build(),
-                new FrameBuilder(getSubImage(0, 4), 65)
-                        .withScale(tileScale)
-                        .build(),
-                new FrameBuilder(getSubImage(0, 3), 65)
-                        .withScale(tileScale)
-                        .build(),
-                new FrameBuilder(getSubImage(0, 5), 65)
-                        .withScale(tileScale)
-                        .build()
-        };
+        Frame[] purpleFlowerFrames = createFlowerFrames(0, getPurpleFlowerFrameColumns());
 
         MapTileBuilder purpleFlowerTile = new MapTileBuilder(purpleFlowerFrames);
 

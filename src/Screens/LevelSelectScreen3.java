@@ -20,6 +20,7 @@ public class LevelSelectScreen3 extends Screen {
 	protected SpriteFont Level8;
 	protected SpriteFont Level9;
 	protected SpriteFont GamblingRoom;
+	protected SpriteFont BossRoom;
     protected SpriteFont ReturnMenu;
     protected SpriteFont returnInstructionsLabel;
     protected Map background;
@@ -54,6 +55,9 @@ public class LevelSelectScreen3 extends Screen {
 		GamblingRoom = new SpriteFont("Gambling Room", 200, 532, Config.DEFAULT_FONT, 30, Color.white);
 		GamblingRoom.setOutlineColor(Color.black);
 		GamblingRoom.setOutlineThickness(3);
+		BossRoom = new SpriteFont("Boss Room", 200, 570, Config.DEFAULT_FONT, 30, Color.white);
+		BossRoom.setOutlineColor(Color.black);
+		BossRoom.setOutlineThickness(3);
         background = new TitleScreenMapNewVersion();
         background.setAdjustCamera(false);
         keyPressTimer = 0;
@@ -79,10 +83,10 @@ public class LevelSelectScreen3 extends Screen {
         }
 
         // if down is pressed on last menu item or up is pressed on first menu item, "loop" the selection back around to the beginning/end
-        if (currentMenuItemHovered > 5) {
+        if (currentMenuItemHovered > 6) {
             currentMenuItemHovered = 0;
         } else if (currentMenuItemHovered < 0) {
-            currentMenuItemHovered = 5;
+            currentMenuItemHovered = 6;
         }
 
         // sets location for blue square in front of text (pointerLocation) and also sets color of spritefont text based on which menu item is being hovered
@@ -104,6 +108,9 @@ public class LevelSelectScreen3 extends Screen {
 		} else if (currentMenuItemHovered == 5) {
 			pointerLocationX = 170;
 			pointerLocationY = 539;
+		} else if (currentMenuItemHovered == 6) {
+			pointerLocationX = 170;
+			pointerLocationY = 577;
 		}
 
         // if space is pressed on menu item, change to appropriate screen based on which menu item was chosen
@@ -117,13 +124,15 @@ public class LevelSelectScreen3 extends Screen {
             } else if (menuItemSelected == 1) {
                 screenCoordinator.startNewGame(GameState.LEVEL_SELECT2);
 			} else if (menuItemSelected == 2) {
-                screenCoordinator.startNewGame(GameState.LEVEL4);
+                screenCoordinator.startNewGame(GameState.LEVEL7);
 			} else if (menuItemSelected == 3) {
 				screenCoordinator.startNewGame(GameState.LEVEL5);
 			} else if (menuItemSelected == 4) {
 				screenCoordinator.startNewGame(GameState.LEVEL6);
 			} else if (menuItemSelected == 5) {
 				screenCoordinator.startNewGame(GameState.GAMBLING_ROOM);
+			} else if (menuItemSelected == 6) {
+				screenCoordinator.startNewGame(GameState.BOSS_ROOM);
 			}
 		}
                 
@@ -137,6 +146,7 @@ public class LevelSelectScreen3 extends Screen {
         Level8.draw(graphicsHandler);
 		Level9.draw(graphicsHandler);
 		GamblingRoom.draw(graphicsHandler);
+		BossRoom.draw(graphicsHandler);
         returnInstructionsLabel.draw(graphicsHandler);
         graphicsHandler.drawFilledRectangleWithBorder(pointerLocationX, pointerLocationY, 20, 20, new Color(255, 255, 255), Color.black, 2); //new Color(49, 207, 240), Color.black, 2);
     }

@@ -6,13 +6,13 @@ import Level.Enemy;
 import Level.EnhancedMapTile;
 import Level.Map;
 import Level.NPC;
-import Tilesets.CommonTileset;
+import Tilesets.GamblingTileset;
 import java.util.ArrayList;
 
 public class GamblingRoom extends Map {
 
     public GamblingRoom() {
-        super("GamblingRoom.txt", new CommonTileset());
+        super("GamblingRoom.txt", new GamblingTileset());
         playerStartPosition = getMapTile(2, 10).getLocation();
     }
 
