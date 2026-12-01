@@ -137,7 +137,7 @@ its own logic upon determining that the player is standing on it in order to mov
 The `Player` actually does not seek out collision detection with enemies -- instead each `Enemy` class will seek out a collision
 detection aganist the player. This allows an `Enemy` to specify to the `Player` class what to do upon being touched. For example,
 the enemies in the game (coming from the generic `Enemy` class) call the `Player` class's `hurtPlayer` method upon touching the player,
-and the `Player` can then determine how it "hurts" itself (as of now, the player dies and it's a game over).
+and the `Player` can then determine how it "hurts" itself (currently, the player dies and automatically respawns after the death animation and gib effect).
 
 ## Player collision detection with NPCs
 

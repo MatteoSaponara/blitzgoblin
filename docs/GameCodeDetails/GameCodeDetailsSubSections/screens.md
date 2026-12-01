@@ -79,5 +79,5 @@ From there, the code added to those methods should handle setting up the instruc
 the game logic for the instructions screen, and finally what graphics should be shown on the JPanel while the instruction screen is loaded.
 
 A way for this screen to be loaded will also need to be added to the game logic, by either adding it to the `ScreenCoordniator`, or by having an existing screen load it as a "sub" screen.
-For an example of a screen loading a "sub" screen, the `PlayLevelScreen` will load up the `LevelClearedScreen` after the player completes a level, and will also load up the `LevelLoseScreen` if a player loses the level (such as from touching an enemy).  
+For an example of a screen loading a "sub" screen, the `PlayLevelScreen` will load up the `LevelClearedScreen` after the player completes a level. When the player dies, the level automatically resets after the death animation and gib effect.
 Understanding the screen system will make it much easier to separate out pieces of game logic and allow for more complex features to be built.

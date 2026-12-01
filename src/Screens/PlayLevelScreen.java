@@ -4,7 +4,6 @@ import Engine.GamePanel;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
 import Engine.Screen;
-import Game.GameState;
 import Game.ScreenCoordinator;
 import Level.Map;
 import Level.Player;
@@ -43,7 +42,6 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     protected PlayLevelScreenState playLevelScreenState;
     protected int screenTimer;
     protected LevelClearedScreen levelClearedScreen;
-    protected LevelLoseScreen levelLoseScreen;
     protected boolean levelCompletedStateChangeStart;
 
    public PlayLevelScreen(ScreenCoordinator screenCoordinator, Map map) {
@@ -82,7 +80,6 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         this.player.addListener(this);
 
         levelClearedScreen = new LevelClearedScreen();
-        levelLoseScreen = new LevelLoseScreen(this);
 
         this.playLevelScreenState = PlayLevelScreenState.RUNNING;
     }
@@ -114,10 +111,6 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
 				}
                     
                     break;
-            // wait on level lose screen to make a decision (either resets level or sends player back to main menu)
-            case LEVEL_LOSE:
-                levelLoseScreen.update();
-                break;
         }
     }
 
@@ -185,9 +178,6 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
             case LEVEL_COMPLETED:
                 levelClearedScreen.draw(graphicsHandler);
                 break;
-            case LEVEL_LOSE:
-                levelLoseScreen.draw(graphicsHandler);
-                break;
         }
     }
 
@@ -207,9 +197,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
 
     @Override
     public void onDeath() {
-        if (playLevelScreenState != PlayLevelScreenState.LEVEL_LOSE) {
-            playLevelScreenState = PlayLevelScreenState.LEVEL_LOSE;
-        }
+        resetLevel();
     }
 
     public void resetLevel() {
@@ -217,12 +205,8 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         initialize();
     }
 
-    public void goBackToMenu() {
-        screenCoordinator.setGameState(GameState.MENU);
-    }
-
     // This enum represents the different states this screen can be in
     private enum PlayLevelScreenState {
-        RUNNING, LEVEL_COMPLETED, LEVEL_LOSE
+        RUNNING, LEVEL_COMPLETED
     }
 }
