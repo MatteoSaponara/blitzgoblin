@@ -105,6 +105,7 @@ public class GargoyleEnemy extends Enemy implements IDamagable {
     public void takeDamage(int damage) {
         if (damage > 0) {
             startDamageFlash();
+            playHurtSound();
         }
         health -= damage;
         if (health < 1) {

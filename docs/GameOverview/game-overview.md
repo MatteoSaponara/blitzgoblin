@@ -18,7 +18,7 @@ search_exclude: true
 
 This game is a traditional platformer where you play as a cat and have to traverse from the beginning to the end of a level while avoiding enemies. 
 Touch the gold box at the end of a level to complete it. 
-Touching an enemy results in a game over and the level must be restarted.
+Touching an enemy kills the player, who automatically respawns at the start of the level after the death animation.
 
 Inspiration for this game came from popular 2D platformers such as Mario and Megaman. 
 The player currently can walk around, jump, and duck as is standard to the genre.

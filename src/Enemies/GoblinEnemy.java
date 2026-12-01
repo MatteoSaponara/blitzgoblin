@@ -123,7 +123,7 @@ public class GoblinEnemy extends Enemy implements IDamagable{
             frames[i] = new FrameBuilder(spriteSheet.getSprite(0, start + i), delay)
                     .withScale(1.4f)
                     .withImageEffect(effect)
-                    .withBounds(0, 0, 48, 52)
+                    .withBounds(3, 1, 40, 45)
                     .build();
         }
         return frames;
@@ -146,6 +146,7 @@ public class GoblinEnemy extends Enemy implements IDamagable{
     public void takeDamage(int damage) {
         if (damage > 0) {
             startDamageFlash();
+            playHurtSound();
         }
         health -= damage;
         if (health < 1) {

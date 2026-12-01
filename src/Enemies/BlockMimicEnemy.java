@@ -126,7 +126,10 @@ public class BlockMimicEnemy extends Enemy implements IDamagable {
     public int getHealth() { return health; }
 
     public void takeDamage(int damage) {
-        if (damage > 0) startDamageFlash();
+        if (damage > 0) {
+            startDamageFlash();
+            playHurtSound();
+        }
         health -= damage;
         if (health < 1) die();
     }

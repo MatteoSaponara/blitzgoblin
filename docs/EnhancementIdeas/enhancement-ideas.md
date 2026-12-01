@@ -31,8 +31,8 @@ There are many different ways platformers go about allowing the player to kill e
 
 ## Lives/Health
 
-Currently, getting hurt by an enemy once is an instant death, and the player has one life before they are given a game over screen.
-Most games have a concept of "lives" where you can try a level again several times before a game over occurs.
+Currently, getting hurt by an enemy once is an instant death, followed by an automatic respawn.
+Adding a lives system could limit the number of respawns and create a greater challenge.
 Some games implement a concept of "health", where the player can be hurt by enemies multiple times in a level before dying.
 
 ## More ways to lose a level

@@ -32,10 +32,9 @@ Despite the `PlayLevelScreen` class having to seemingly do so much, a vast major
 
 The `PlayLevelScreenState` enum defined in the class is used to determine what the `PlayLevelScreen` should be doing at a specific point in time --
 its "current state" is stored in the `playLevelScreenState` instance variable. 
-There are three different states that the `PlayLevelScreen` can be in:
+There are two different states that the `PlayLevelScreen` can be in:
 - **RUNNING** -- game is currently running (map is loaded, player can move around/jump, etc.)
 - **LEVEL_COMPLETED** -- the level has been completed (beaten), which happens when the player hits the golden box at the end of the level
-- **LEVEL_LOSE** -- the player has lost the level by being killed by an enemy, which happens if you touch an enemy
 
 ### Running State
 
@@ -85,27 +84,7 @@ If in the future the graphics for the level cleared screen screen were to get mo
 
 After the Level Cleared screen is displayed for a set amount of time, it automatically switches the game state back to the main menu.
 
-### Level Lose State
+### Death and Respawn
 
-When the player dies in the level from touching an enemy, the level is "lost" and the `PlayLevelScreen's` state is changed to `LEVEL_LOSE`.
-Note that this state change is actually triggered by the `Player`, which calls the `PlayLevelScreen's` `onDeath` method when it has died in a level in order for `PlayLevelScreen` to know to change states. 
-Just like the `LevelClearedScreen`, The `PlayLevelScreen` sets up and loads the `LevelClearedScreen` from within itself, rather than making a separate entry in the `ScreenCoordinator` class.
-
-When in this state, the "Level Lose" screen is loaded, which is a separate `Screen` class (`LevelLoseScreen.java`).
-
-![losing-level.gif](../../../assets/images/losing-level.gif)
-
-The "Level Lose" screen paints the screen black and shows the "You lose!" text, as well as the text with instructions for what the player can do from this screen (press the space key to restart the level, or press the escape key to go back to the main menu). 
-The `LevelLoseScreen` class handles detecting those key inputs and sets `ScreenCoordinator's` game state accordingly based on what the user presses -- which is essentially just this code:
-
-```java
-// if space is pressed, reset level. if escape is pressed, go back to main menu
-if (Keyboard.isKeyDown(Key.SPACE) && !keyLocker.isKeyLocked(Key.SPACE)) {
-    playLevelScreen.resetLevel();
-} else if (Keyboard.isKeyDown(Key.ESC) && !keyLocker.isKeyLocked(Key.ESC)) {
-    playLevelScreen.goBackToMenu();
-}
-```
-
-The `LevelLoseScreen` class is passed the `PlayLevelScreen` instance to allow for calling its instance methods.
-The `PlayLevelScreen` class exposes methods for `resetLevel` and `goBackToMenu` to keep the code cleaner and more readable.
+When the player dies, the death animation and gib effect play out before the `Player` calls the `PlayLevelScreen's` `onDeath` method.
+The level then resets automatically: the map and its entities are reset, and a new player is created at the map's start position.

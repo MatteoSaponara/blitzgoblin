@@ -214,6 +214,7 @@ public class HeroEnemy extends Enemy implements IDamagable {
         }
 
         startDamageFlash();
+        playHurtSound();
         health = Math.max(0, health - damage);
         if (health == 0) {
             die();
