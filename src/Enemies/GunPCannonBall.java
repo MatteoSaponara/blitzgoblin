@@ -64,7 +64,7 @@ public class GunPCannonBall extends Enemy {
                     this.intersects(enemy)) {
 				
                 if (enemy instanceof IDamagable) {
-                        ((IDamagable) enemy).takeDamage(50);
+                        ((IDamagable) enemy).takeDamage(player.getCannonAmmoDamage());
                         this.mapEntityStatus = MapEntityStatus.REMOVED;
                     
 						if(player.hasShotgun() && !(enemy instanceof Turret || enemy instanceof Lever)){ //applying projectile force to enemy

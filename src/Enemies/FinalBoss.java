@@ -26,7 +26,7 @@ public class FinalBoss extends Enemy implements IDamagable{
 
     private int movementSpeed = 2; // Set the movement speed of the Final Boss
     private Direction movementDirection; // Current movement direction of the Final Boss
-    private int health = 100; // Set the initial health of the Final Boss
+    private int health = 1000; // Set the initial health of the Final Boss
     private float aggroRadius = 210f; // The aggro radius of the Final Boss
 
     // Chance thresholds for changing boss behavior

@@ -33,6 +33,7 @@ public class ScreenCoordinator extends Screen {
 	protected int currentLevel = 0;
 	protected int coinsCollected = 0;
 	protected int bonusHearts = 0;
+	protected int BonustemporaryHearts = 0;
 
 	public GameState getGameState() {
 		return gameState;
@@ -44,6 +45,9 @@ public class ScreenCoordinator extends Screen {
 
 	public int getBonusHearts() {
 		return bonusHearts;
+	}
+	public int getBonustemporaryHearts() {
+		return BonustemporaryHearts;
 	}
 
 	public void startNewGame(GameState gameState) {
@@ -72,11 +76,13 @@ public class ScreenCoordinator extends Screen {
 		setGameState(gameState);
 	}
 
-	public void advanceLevel(int coinsCollected, int playerMaxHealth) {
+	public void advanceLevel(int coinsCollected, int playerMaxHealth, int playerTemporaryHearts) {
 		
 		this.coinsCollected = coinsCollected;
 		bonusHearts = Math.max(0, playerMaxHealth - Player.DEFAULT_MAX_HEALTH);
 		currentLevel++;
+		
+		BonustemporaryHearts = playerTemporaryHearts;
 
 		switch (currentLevel) {
 			case 0:

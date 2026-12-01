@@ -27,6 +27,14 @@ final class SlotMachineDisplay {
     private static final BufferedImage[] COIN_FRAMES = loadCoinFrames();
     private static final BufferedImage HEART_ICON =
             ImageLoader.loadSubImage("heart.png", 0, 0, 30, 30);
+    private static final BufferedImage HEARTT_ICON =
+            ImageLoader.loadSubImage("heartG2.png", 0, 0, 30, 30);
+    private static final BufferedImage GPOne_ICON =
+            ImageLoader.loadSubImage("SingleAmmo.png", 0, 0, 12, 12);
+    private static final BufferedImage GPTW_ICON =
+            ImageLoader.loadSubImage("ammo12shot.png", 0, 0, 28, 24);
+    private static final BufferedImage GPC_ICON =
+            ImageLoader.loadSubImage("ammocannon.png", 0, 0, 28, 24);
     private static final Outcome[] OUTCOMES = Outcome.values();
 
     enum Outcome {
@@ -34,14 +42,38 @@ final class SlotMachineDisplay {
             @Override
             void award(Player player) {
             }
-        },
+		},
+		SINGLE_DAMAGE(GPOne_ICON, 2) {
+			@Override
+			void award(Player player) {
+			player.increaseSingleAmmoDamage(5);
+			}
+		},
+		TWELVE_DAMAGE(GPTW_ICON, 2) {
+			@Override
+			void award(Player player) {
+			player.increaseTwelveAmmoDamage(2);
+			}
+		},
+		CANNON_DAMAGE(GPC_ICON, 2) {
+			@Override
+			void award(Player player) {
+			player.increaseCannonAmmoDamage(5);
+			}
+		},
         EXTRA_HEART(HEART_ICON, 1) {
             @Override
             void award(Player player) {
                 player.setMaxHealth(player.getMaxHealth() + 1);
                 player.setPlayerHealth(player.getHealth() + 1);
             }
-        };
+        },
+		TEMPORARY_HEART(HEARTT_ICON, 4) {
+			@Override
+			void award(Player player) {
+				player.addTemporaryHeart();
+			}
+		};
 
         private final BufferedImage icon;
         private final int weight;

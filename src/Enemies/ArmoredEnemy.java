@@ -28,7 +28,7 @@ public class ArmoredEnemy extends Enemy implements IDamagable, IArmored {
     private float aggroRadius = 175f; // 35x35 pixels is the size of a tile, so 175 pixels is about 5 tiles away from the player
     private boolean chasing = false;
     private boolean moving = true;
-    private int health = 8;
+    private int health = 80;
 
     public ArmoredEnemy (Point location, Direction facingDirection) {
         // Change BugEnemy.png to GoblinEnemy.png when the sprite is ready
