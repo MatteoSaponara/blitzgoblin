@@ -1,7 +1,6 @@
 package Maps;
 
 import Enemies.FinalBoss;
-import EnhancedMapTiles.EndLevelBox;
 import Level.Enemy;
 import Level.EnhancedMapTile;
 import Level.Map;
@@ -27,11 +26,7 @@ public class BossRoom extends Map {
 
     @Override
     public ArrayList<EnhancedMapTile> loadEnhancedMapTiles() {
-        ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
-        enhancedMapTiles.add(new EndLevelBox(getMapTile(15, 9).getLocation()));
-        enhancedMapTiles.add(new EndLevelBox(getMapTile(15, 10).getLocation()));
-        enhancedMapTiles.add(new EndLevelBox(getMapTile(15, 11).getLocation()));
-        return enhancedMapTiles;
+        return new ArrayList<>();
     }
 
     @Override
