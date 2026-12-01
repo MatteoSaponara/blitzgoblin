@@ -9,6 +9,9 @@ import java.util.HashMap;
 public class EnhancedMapTile extends MapTile {
     private boolean drawsBehindEnemies;
 
+    public EnhancedMapTile(float x, float y, int numLayerIN, HashMap<String, Frame[]> animations, TileType tileType) {
+        super(x, y, numLayerIN, animations, tileType);
+    }
     public EnhancedMapTile(float x, float y, HashMap<String, Frame[]> animations, TileType tileType) {
         super(x, y, animations, tileType);
     }
@@ -20,7 +23,9 @@ public class EnhancedMapTile extends MapTile {
     public EnhancedMapTile(float x, float y, Frame[] frames, TileType tileType) {
         super(x, y, frames, tileType);
     }
-
+    public EnhancedMapTile(float x, float y, int numLayerIN, Frame frame, TileType tileType) {
+        super(x, y, numLayerIN, frame, tileType);
+    }
     public EnhancedMapTile(float x, float y, Frame frame, TileType tileType) {
         super(x, y, frame, tileType);
     }

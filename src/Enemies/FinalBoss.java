@@ -183,7 +183,7 @@ public class FinalBoss extends Enemy implements IDamagable{
         // You can customize this method to spawn different types of enemies
         double spawnRoll = Math.random();
         if (spawnRoll < 0.33) {
-            getMap().addEnemy(new GoblinEnemy(new Point(getX(), getY()), Direction.LEFT));
+            getMap().addEnemy(new GoblinEnemy(new Point(getX(), getY()), map.getCurrentGameplayLayer(), map.getCurrentGameplayLayer(), Direction.LEFT));
         } else if (spawnRoll < 0.66) {
             getMap().addEnemy(new GargoyleEnemy(new Point(getX(), getY()), Direction.LEFT));
         } else if (spawnRoll < 0.9) {

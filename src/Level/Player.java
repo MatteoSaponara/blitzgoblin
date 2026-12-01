@@ -154,7 +154,7 @@ public abstract class Player extends GameObject
 
     public Player(SpriteSheet spriteSheet, float x, float y, String startingAnimationName, boolean hasShotgun)
     {
-        super(spriteSheet, x, y, startingAnimationName);
+        super(spriteSheet, 0, 0, x, y, startingAnimationName);
         this.hasShotgun = hasShotgun;
         facingDirection = Direction.RIGHT;
         airGroundState = AirGroundState.AIR;
@@ -1427,6 +1427,7 @@ public abstract class Player extends GameObject
         GunPOne gunPOne = new GunPOne(
                             new Point(getShotgun().getCurrentGunBarrelEndPixelPosition()[0],
                                     getShotgun().getCurrentGunBarrelEndPixelPosition()[1]),
+                                    0,
                             mouseX,
                             mouseY
                         );
