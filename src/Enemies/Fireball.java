@@ -128,7 +128,7 @@ public class Fireball extends Enemy implements IDamagable {
                             spriteSheet.getSpriteHeight()),
                             10)
                             .withScale(1.4f)
-                            .withBounds(10, 10, 10, 10)
+                            .withBounds(7, 9, 14, 14)
                             .build();
         }
 
