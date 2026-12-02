@@ -330,9 +330,11 @@ public final class AudioManager {
             if (soundEffect) {
                 applyGain(clip, soundEffectGains.getOrDefault(fileName, SOUND_EFFECT_GAIN_DB));
             } else {
-                float musicGain = "doubleTap.wav".equals(fileName) || "bossTheme.wav".equals(fileName)
-                        ? MUSIC_33_PERCENT_GAIN_DB
-                        : MUSIC_GAIN_DB;
+                float musicGain = MUSIC_GAIN_DB;
+                if ("doubleTap.wav".equals(fileName) || "bossTheme.wav".equals(fileName)
+                        || "Dungeon Theme 1.wav".equals(fileName) || "vantasm.wav".equals(fileName)) {
+                    musicGain = MUSIC_33_PERCENT_GAIN_DB;
+                }
                 applyGain(clip, musicGain);
             }
             return clip;

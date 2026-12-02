@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 public class level6 extends ThemedLevelMap {
     public level6() {
-        super("level6.txt", new DungeonTileset());
+        super("level6.txt", new DungeonTileset(), "Dungeon Theme 1.wav");
         mapBackgroundColor = new Color(6, 23, 43);
     }
     @Override

@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 public class level8 extends ThemedLevelMap {
     public level8() {
-        super("level8.txt", new HellTileset());
+        super("level8.txt", new HellTileset(), "vantasm.wav");
         mapBackgroundColor = new Color(25, 0, 0);
     }
     @Override
