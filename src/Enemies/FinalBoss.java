@@ -307,7 +307,7 @@ public class FinalBoss extends Enemy implements IDamagable {
     }
 
     private void spawnMinion(SlotMachineDisplay.Outcome outcome) {
-        Point spawnLocation = new Point(getX(), getY());
+        Point spawnLocation = new Point(getX(), getY() + 275);
         switch (outcome) {
             case GOBLIN:
                 getMap().addEnemy(new GoblinEnemy(spawnLocation, Direction.LEFT));
