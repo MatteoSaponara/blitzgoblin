@@ -24,7 +24,7 @@ public final class AudioManager {
     private static final AudioManager INSTANCE = new AudioManager();
     private static final String AUDIO_PATH = Config.RESOURCES_PATH + "Audio/";
     private static final String SOUND_EFFECT_PATH = AUDIO_PATH + "sfx/";
-    private static final String MUSIC_PATH = AUDIO_PATH + "music/";
+    private static final String MUSIC_PATH = AUDIO_PATH + "Music/";
     private static final float SOUND_EFFECT_GAIN_DB = -8.0f;
     private static final float MUSIC_GAIN_DB = -2.5f;
     private static final float MUSIC_33_PERCENT_GAIN_DB = -9.6f;
