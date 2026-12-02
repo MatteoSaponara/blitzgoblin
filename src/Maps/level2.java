@@ -15,6 +15,7 @@ import EnhancedMapTiles.SingleAmmo;
 import EnhancedMapTiles.TwelveAmmo;
 import GameObject.Rectangle;
 import Level.*;
+import NPCs.ArmoredSign;
 import Tilesets.CommonTileset;
 import Utils.Direction;
 import Utils.Point;
