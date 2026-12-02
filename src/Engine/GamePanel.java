@@ -209,7 +209,6 @@ public class GamePanel extends JPanel {
 			case LEVEL5:
 			case LEVEL6:
 			case LEVEL7:
-			case LEVEL8:
 			case GAMBLING_ROOM:
 			case BOSS_ROOM:
 				return true;

@@ -80,14 +80,11 @@ public class ScreenCoordinator extends Screen {
 			case LEVEL7:
 				currentLevel = 13;
 				break;
-			case LEVEL8:
-				currentLevel = 15;
-				break;
 			case GAMBLING_ROOM:
 				currentLevel = 0;
 				break;
 			case BOSS_ROOM:
-				currentLevel = 16;
+				currentLevel = 14;
 				break;
 			default:
 				currentLevel = 0;
@@ -114,7 +111,6 @@ public class ScreenCoordinator extends Screen {
 			case 8:
 			case 10:
 			case 12:
-			case 14:
 				setGameState(GameState.GAMBLING_ROOM);
 				break;
 			case 1:
@@ -138,10 +134,7 @@ public class ScreenCoordinator extends Screen {
 			case 13:
 				setGameState(GameState.LEVEL7);
 				break;
-			case 15:
-				setGameState(GameState.LEVEL8);
-				break;
-			case 16:
+			case 14:
 				setGameState(GameState.BOSS_ROOM);
 				break;
 			default:
@@ -194,13 +187,10 @@ public class ScreenCoordinator extends Screen {
 					case LEVEL5:
 						currentScreen = new PlayLevelScreen(this, new level6());
 						break;
-					case LEVEL7:
+					case LEVEL6:
 						currentScreen = new PlayLevelScreen(this, new level7());
 						break;
-					case LEVEL6:
-						currentScreen = new PlayLevelScreen(this, new level6());
-						break;
-					case LEVEL8:
+					case LEVEL7:
 						currentScreen = new PlayLevelScreen(this, new level8());
 						break;
 					case GAMBLING_ROOM:
