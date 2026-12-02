@@ -19,6 +19,7 @@ public class LevelSelectScreen2 extends Screen {
 	protected SpriteFont Level4;
 	protected SpriteFont Level5;
 	protected SpriteFont Level6;
+	protected SpriteFont Level7;
 	protected SpriteFont NextPage;
     protected SpriteFont ReturnMenu;
     protected SpriteFont returnInstructionsLabel;
@@ -52,7 +53,10 @@ public class LevelSelectScreen2 extends Screen {
 		Level6 = new SpriteFont("Level 6", 200, 494, Config.DEFAULT_FONT, 30, Color.white);
 		Level6.setOutlineColor(Color.black);
 		Level6.setOutlineThickness(3);
-		NextPage = new SpriteFont("Next Page", 200, 532, Config.DEFAULT_FONT, 30, Color.white);
+		Level7 = new SpriteFont("Level 7", 200, 532, Config.DEFAULT_FONT, 30, Color.white);
+		Level7.setOutlineColor(Color.black);
+		Level7.setOutlineThickness(3);
+		NextPage = new SpriteFont("Next Page", 200, 570, Config.DEFAULT_FONT, 30, Color.white);
 		NextPage.setOutlineColor(Color.black);
 		NextPage.setOutlineThickness(3);
         background = new TitleScreenMapNewVersion();
@@ -85,10 +89,10 @@ public class LevelSelectScreen2 extends Screen {
         }
 
         // if down is pressed on last menu item or up is pressed on first menu item, "loop" the selection back around to the beginning/end
-        if (currentMenuItemHovered > 5) {
+        if (currentMenuItemHovered > 6) {
             currentMenuItemHovered = 0;
         } else if (currentMenuItemHovered < 0) {
-            currentMenuItemHovered = 5;
+            currentMenuItemHovered = 6;
         }
 
         // sets location for blue square in front of text (pointerLocation) and also sets color of spritefont text based on which menu item is being hovered
@@ -110,6 +114,9 @@ public class LevelSelectScreen2 extends Screen {
 		} else if (currentMenuItemHovered == 5) {
 			pointerLocationX = 170;
 			pointerLocationY = 539;
+		} else if (currentMenuItemHovered == 6) {
+			pointerLocationX = 170;
+			pointerLocationY = 577;
 		}
 
         // if space is pressed on menu item, change to appropriate screen based on which menu item was chosen
@@ -129,6 +136,8 @@ public class LevelSelectScreen2 extends Screen {
 			} else if (menuItemSelected == 4) {
 				screenCoordinator.startNewGame(GameState.LEVEL6);
 			} else if (menuItemSelected == 5) {
+				screenCoordinator.startNewGame(GameState.LEVEL7);
+			} else if (menuItemSelected == 6) {
 				screenCoordinator.startNewGame(GameState.LEVEL_SELECT3);
 			}
 		}
@@ -142,6 +151,7 @@ public class LevelSelectScreen2 extends Screen {
         Level4.draw(graphicsHandler);
         Level5.draw(graphicsHandler);
 		Level6.draw(graphicsHandler);
+        Level7.draw(graphicsHandler);
 		NextPage.draw(graphicsHandler);
         returnInstructionsLabel.draw(graphicsHandler);
         graphicsHandler.drawFilledRectangleWithBorder(pointerLocationX, pointerLocationY, 20, 20, new Color(255, 255, 255), Color.black, 2); //new Color(49, 207, 240), Color.black, 2);

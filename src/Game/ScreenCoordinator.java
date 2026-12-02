@@ -1,3 +1,4 @@
+
 package Game;
 
 import Engine.DefaultScreen;
@@ -22,248 +23,247 @@ import Screens.LevelSelectScreen2;
 import Screens.LevelSelectScreen3;
 import Screens.MenuScreen;
 import Screens.PlayLevelScreen;
-//import Maps.Level1Map;
 
-/*
- * Based on the current game state, this class determines which Screen should be shown
- * There can only be one "currentScreen", although screens can have "nested" screens
- */
 public class ScreenCoordinator extends Screen {
-	// currently shown Screen
-	protected Screen currentScreen = new DefaultScreen();
+    protected Screen currentScreen = new DefaultScreen();
 
-	// keep track of gameState so ScreenCoordinator knows which Screen to show
-	protected GameState gameState;
-	protected GameState previousGameState;
-	protected int currentLevel = 0;
-	protected int coinsCollected = 0;
-	protected int bonusHearts = 0;
-	protected int BonustemporaryHearts = 0;
-	protected int singleAmmoDamage = 50;
-	protected int twelveAmmoDamage = 10;
-	protected int cannonAmmoDamage = 200;
+    protected GameState gameState;
+    protected GameState previousGameState;
+    protected int currentLevel = 0;
+    protected int coinsCollected = 0;
+    protected int bonusHearts = 0;
+    protected int BonustemporaryHearts = 0;
+    protected int singleAmmoDamage = 50;
+    protected int twelveAmmoDamage = 10;
+    protected int cannonAmmoDamage = 200;
 
-	public GameState getGameState() {
-		return gameState;
-	}
-	
-	public int getCoinsCollected() {
-		return coinsCollected;
-	}
+    public GameState getGameState() {
+        return gameState;
+    }
 
-	public int getBonusHearts() {
-		return bonusHearts;
-	}
-	public int getBonustemporaryHearts() {
-		return BonustemporaryHearts;
-	}
-	
+    public int getCoinsCollected() {
+        return coinsCollected;
+    }
+
+    public int getBonusHearts() {
+        return bonusHearts;
+    }
+
+    public int getBonustemporaryHearts() {
+        return BonustemporaryHearts;
+    }
+
     public void resetTemporaryHearts() {
-		BonustemporaryHearts = 0;
-	}
-	
-	public int getSingleAmmoDamage() {
-		return singleAmmoDamage;
-	}
+        BonustemporaryHearts = 0;
+    }
 
-	public void setSingleAmmoDamage(int damage) {
-		singleAmmoDamage = damage;
-	}
+    public int getSingleAmmoDamage() {
+        return singleAmmoDamage;
+    }
 
-	public int getTwelveAmmoDamage() {
-		return twelveAmmoDamage;
-	}
+    public void setSingleAmmoDamage(int damage) {
+        singleAmmoDamage = damage;
+    }
 
-	public void setTwelveAmmoDamage(int damage) {
-		twelveAmmoDamage = damage;
-	}
+    public int getTwelveAmmoDamage() {
+        return twelveAmmoDamage;
+    }
 
-	public int getCannonAmmoDamage() {
-		return cannonAmmoDamage;
-	}
+    public void setTwelveAmmoDamage(int damage) {
+        twelveAmmoDamage = damage;
+    }
 
-	public void setCannonAmmoDamage(int damage) {
-		cannonAmmoDamage = damage;
-	}
+    public int getCannonAmmoDamage() {
+        return cannonAmmoDamage;
+    }
 
-	public void startNewGame(GameState gameState) {
-		switch (gameState) {
-			case LEVEL:
-				currentLevel = -1;
-				break;
-			case LEVEL1:
-				currentLevel = 1;
-				break;
-			case LEVEL2:
-				currentLevel = 3;
-				break;
-			case LEVEL3:
-				currentLevel = 5;
-				break;
-			case LEVEL4:
-				currentLevel = 7;
-				break;
-			case LEVEL5:
-				currentLevel = 9;
-				break;
-			case LEVEL6:
-				currentLevel = 11;
-				break;
-			case LEVEL7:
-				currentLevel = 13;
-				break;
-			case GAMBLING_ROOM:
-				currentLevel = 0;
-				break;
-			case BOSS_ROOM:
-				currentLevel = 14;
-				break;
-			default:
-				currentLevel = 0;
-				break;
-		}
-		coinsCollected = 0;
-		bonusHearts = 0;
-		BonustemporaryHearts = 0;
-		singleAmmoDamage = 50;
-		twelveAmmoDamage = 10;
-		cannonAmmoDamage = 200;
-		setGameState(gameState);
-	}
+    public void setCannonAmmoDamage(int damage) {
+        cannonAmmoDamage = damage;
+    }
 
-	public void advanceLevel(int coinsCollected, int playerMaxHealth, int playerTemporaryHearts) {
-		
-		this.coinsCollected = coinsCollected;
-		bonusHearts = Math.max(0, playerMaxHealth - Player.DEFAULT_MAX_HEALTH);
-		currentLevel++;
-		
-		BonustemporaryHearts = playerTemporaryHearts;
+    public void startNewGame(GameState gameState) {
+        switch (gameState) {
+            case LEVEL:
+                currentLevel = -1;
+                break;
+            case LEVEL1:
+                currentLevel = 1;
+                break;
+            case LEVEL2:
+                currentLevel = 3;
+                break;
+            case LEVEL3:
+                currentLevel = 5;
+                break;
+            case LEVEL4:
+                currentLevel = 7;
+                break;
+            case LEVEL5:
+                currentLevel = 9;
+                break;
+            case LEVEL6:
+                currentLevel = 11;
+                break;
+            case LEVEL7:
+                currentLevel = 13;
+                break;
+            case LEVEL8:
+                currentLevel = 15;
+                break;
+            case GAMBLING_ROOM:
+                currentLevel = 0;
+                break;
+            case BOSS_ROOM:
+                currentLevel = 16;
+                break;
+            default:
+                currentLevel = 0;
+                break;
+        }
 
-		switch (currentLevel) {
-			case 0:
-			case 2:
-			case 4:
-			case 6:
-			case 8:
-			case 10:
-			case 12:
-				setGameState(GameState.GAMBLING_ROOM);
-				break;
-			case 1:
-				setGameState(GameState.LEVEL1);
-				break;
-			case 3:
-				setGameState(GameState.LEVEL2);
-				break;
-			case 5:
-				setGameState(GameState.LEVEL3);
-				break;
-			case 7:
-				setGameState(GameState.LEVEL4);
-				break;
-			case 9:
-				setGameState(GameState.LEVEL5);
-				break;
-			case 11:
-				setGameState(GameState.LEVEL6);
-				break;
-			case 13:
-				setGameState(GameState.LEVEL7);
-				break;
-			case 14:
-				setGameState(GameState.BOSS_ROOM);
-				break;
-			default:
-				currentLevel = 0;
-				setGameState(GameState.MENU);
-				break;
-		}
-	}
+        coinsCollected = 0;
+        bonusHearts = 0;
+        BonustemporaryHearts = 0;
+        singleAmmoDamage = 50;
+        twelveAmmoDamage = 10;
+        cannonAmmoDamage = 200;
+        setGameState(gameState);
+    }
 
-	// Other Screens can set the gameState of this class to force it to change the currentScreen
-	public void setGameState(GameState gameState) {
-		this.gameState = gameState;
-	}
-	public Screen getCurrentScreen() {return currentScreen;}
-	@Override
-	public void initialize() {
-		// start game off with Menu Screen
-		gameState = GameState.MENU;
-	}
+    public void advanceLevel(int coinsCollected, int playerMaxHealth, int playerTemporaryHearts) {
+        this.coinsCollected = coinsCollected;
+        bonusHearts = Math.max(0, playerMaxHealth - Player.DEFAULT_MAX_HEALTH);
+        currentLevel++;
 
-	@Override
-	public void update() {
-		do {
-			// if previousGameState does not equal gameState, it means there was a change in gameState
-			// this triggers ScreenCoordinator to bring up a new Screen based on what the gameState is
-			if (previousGameState != gameState) {
-				switch(gameState) {
-					case MENU:
-						currentScreen = new MenuScreen(this);
-						break;
-					case LEVEL:
-						currentScreen = new PlayLevelScreen(this, new TestMap());
-						break;
-						// Level 1 (when you create it)
-					case LEVEL1:
-						currentScreen =new PlayLevelScreen(this, new level1());
-						break;
-						
-					case LEVEL2:
-						currentScreen =new PlayLevelScreen(this, new level2());
-						break;
-						
-					case LEVEL3:
-						currentScreen =new PlayLevelScreen(this, new level3());
-						break;
+        BonustemporaryHearts = playerTemporaryHearts;
 
-					case LEVEL4:
-						currentScreen =new PlayLevelScreen(this, new level4());
-						break;
-					case LEVEL5:
-						currentScreen =new PlayLevelScreen(this, new level5());
+        switch (currentLevel) {
+            case 0:
+            case 2:
+            case 4:
+            case 6:
+            case 8:
+            case 10:
+            case 12:
+            case 14:
+                setGameState(GameState.GAMBLING_ROOM);
+                break;
+            case 1:
+                setGameState(GameState.LEVEL1);
+                break;
+            case 3:
+                setGameState(GameState.LEVEL2);
+                break;
+            case 5:
+                setGameState(GameState.LEVEL3);
+                break;
+            case 7:
+                setGameState(GameState.LEVEL4);
+                break;
+            case 9:
+                setGameState(GameState.LEVEL5);
+                break;
+            case 11:
+                setGameState(GameState.LEVEL6);
+                break;
+            case 13:
+                setGameState(GameState.LEVEL7);
+                break;
+            case 15:
+                setGameState(GameState.LEVEL8);
+                break;
+            case 16:
+                setGameState(GameState.BOSS_ROOM);
+                break;
+            default:
+                currentLevel = 0;
+                setGameState(GameState.MENU);
+                break;
+        }
+    }
 
-						break;
-					case LEVEL6:
-						currentScreen = new PlayLevelScreen(this, new level7());
-						break;
-					case LEVEL7:
-						currentScreen = new PlayLevelScreen(this, new level8());
-						break;
-					case GAMBLING_ROOM:
-						currentScreen = new PlayLevelScreen(this, new GamblingRoom());
-						break;
-					case BOSS_ROOM:
-						currentScreen = new PlayLevelScreen(this, new BossRoom());
-						break;
-					
-					case HOW_TO_PLAY:
-					currentScreen = new HowToPlayScreen(this);
-						break;
-					case LEVEL_SELECT:
-						currentScreen = new LevelSelectScreen(this);
-						break;
-					case LEVEL_SELECT2:
-						currentScreen = new LevelSelectScreen2(this);
-						break;
-					case LEVEL_SELECT3:
-						currentScreen = new LevelSelectScreen3(this);
-						break;
-					case CREDITS:
-						currentScreen = new CreditsScreen(this);
-						break;
-				}
-				currentScreen.initialize();
-			}
-			previousGameState = gameState;
+    public void setGameState(GameState gameState) {
+        this.gameState = gameState;
+    }
 
-			// call the update method for the currentScreen
-			currentScreen.update();
-		} while (previousGameState != gameState);
-	}
-	@Override
-	public void draw(GraphicsHandler graphicsHandler) {
-		// call the draw method for the currentScreen
-		currentScreen.draw(graphicsHandler);
-	}
+    public Screen getCurrentScreen() {
+        return currentScreen;
+    }
+
+    @Override
+    public void initialize() {
+        gameState = GameState.MENU;
+    }
+
+    @Override
+    public void update() {
+        do {
+            if (previousGameState != gameState) {
+                switch (gameState) {
+                    case MENU:
+                        currentScreen = new MenuScreen(this);
+                        break;
+                    case LEVEL:
+                        currentScreen = new PlayLevelScreen(this, new TestMap());
+                        break;
+                    case LEVEL1:
+                        currentScreen = new PlayLevelScreen(this, new level1());
+                        break;
+                    case LEVEL2:
+                        currentScreen = new PlayLevelScreen(this, new level2());
+                        break;
+                    case LEVEL3:
+                        currentScreen = new PlayLevelScreen(this, new level3());
+                        break;
+                    case LEVEL4:
+                        currentScreen = new PlayLevelScreen(this, new level4());
+                        break;
+                    case LEVEL5:
+                        currentScreen = new PlayLevelScreen(this, new level5());
+                        break;
+                    case LEVEL6:
+                        currentScreen = new PlayLevelScreen(this, new level6());
+                        break;
+                    case LEVEL7:
+                        currentScreen = new PlayLevelScreen(this, new level7());
+                        break;
+                    case LEVEL8:
+                        currentScreen = new PlayLevelScreen(this, new level8());
+                        break;
+                    case GAMBLING_ROOM:
+                        currentScreen = new PlayLevelScreen(this, new GamblingRoom());
+                        break;
+                    case BOSS_ROOM:
+                        currentScreen = new PlayLevelScreen(this, new BossRoom());
+                        break;
+                    case HOW_TO_PLAY:
+                        currentScreen = new HowToPlayScreen(this);
+                        break;
+                    case LEVEL_SELECT:
+                        currentScreen = new LevelSelectScreen(this);
+                        break;
+                    case LEVEL_SELECT2:
+                        currentScreen = new LevelSelectScreen2(this);
+                        break;
+                    case LEVEL_SELECT3:
+                        currentScreen = new LevelSelectScreen3(this);
+                        break;
+                    case CREDITS:
+                        currentScreen = new CreditsScreen(this);
+                        break;
+                }
+
+                currentScreen.initialize();
+            }
+
+            previousGameState = gameState;
+            currentScreen.update();
+
+        } while (previousGameState != gameState);
+    }
+
+    @Override
+    public void draw(GraphicsHandler graphicsHandler) {
+        currentScreen.draw(graphicsHandler);
+    }
 }
