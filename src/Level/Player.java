@@ -405,10 +405,11 @@ public abstract class Player extends GameObject
     // player WALKING state logic
     protected void playerWalking()
     {
+        float effectiveAcceleration = touchingWater ? acceleration * 0.55f : acceleration;
         // if walk left key is pressed, move player to the left
         if (Keyboard.isKeyDown(MOVE_LEFT_KEY))
         {
-            velocityX -= acceleration;
+            velocityX -= effectiveAcceleration;
             if (velocityX < -getMaxVelocityX())
             {
                 velocityX = -getMaxVelocityX();
@@ -418,7 +419,7 @@ public abstract class Player extends GameObject
         // if walk right key is pressed, move player to the right
         else if (Keyboard.isKeyDown(MOVE_RIGHT_KEY))
         {
-            velocityX += acceleration;
+            velocityX += effectiveAcceleration;
             if (velocityX > getMaxVelocityX())
             {
                 velocityX = getMaxVelocityX();
@@ -464,11 +465,21 @@ public abstract class Player extends GameObject
         jumpKeyLocked = true;
         playerState = PlayerState.JUMPING;
         AudioManager.getInstance().playSoundEffect("jump.wav");
+
+        if (touchingWater)
+        {
+            jumpControlled = true;
+            jumpForce = jumpHeight * 0.7f;
+            momentumY = 0;
+            velocityY = 0;
+            landingDustPending = false;
+        }
     }
 
     // player JUMPING state logic
     protected void playerJumping()
     {
+        float effectiveAcceleration = touchingWater ? acceleration * 0.55f : acceleration;
         // if last frame player was on ground and this frame player is still on ground, the jump needs to be setup
         if (previousAirGroundState == AirGroundState.GROUND && airGroundState == AirGroundState.GROUND)
         {
@@ -497,6 +508,11 @@ public abstract class Player extends GameObject
         // if player is in air (currently in a jump) and has more jumpForce, continue sending player upwards
         else if (airGroundState == AirGroundState.AIR)
         {
+            if (touchingWater && Keyboard.isKeyDown(JUMP_KEYS) && !jumpKeyLocked)
+            {
+                startJump();
+            }
+
             if (jumpControlled)
             {
                 // jump key released while still rising: cut the upward force so a short press gives a short hop
@@ -519,7 +535,7 @@ public abstract class Player extends GameObject
             // allows you to move left and right while in the air
             if (Keyboard.isKeyDown(MOVE_LEFT_KEY))
             {
-                velocityX -= acceleration;
+                velocityX -= effectiveAcceleration;
                 if (velocityX < -getMaxVelocityX())
                 {
                     velocityX = -getMaxVelocityX();
@@ -528,7 +544,7 @@ public abstract class Player extends GameObject
 
             else if (Keyboard.isKeyDown(MOVE_RIGHT_KEY))
             {
-                velocityX += acceleration;
+                velocityX += effectiveAcceleration;
                 if (velocityX > getMaxVelocityX())
                 {
                     velocityX = getMaxVelocityX();
@@ -613,6 +629,11 @@ public abstract class Player extends GameObject
             spawnWaterSplash();
             touchingWater = currentlyTouchingWater;
         }
+    }
+
+    public boolean isTouchingWater()
+    {
+        return touchingWater;
     }
 
     private void spawnWaterSplash()
