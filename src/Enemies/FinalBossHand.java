@@ -32,6 +32,10 @@ public class FinalBossHand extends Enemy {
         moveXHandleCollision(moveAmountX);
     }
 
+    void flashOnBossDamage() {
+        startDamageFlash();
+    }
+
     public void die() {
         mapEntityStatus = MapEntityStatus.REMOVED;
     }

@@ -61,8 +61,7 @@ public class CoinMimicEnemy extends Enemy implements IDamagable {
         }
 
         if (inRange(player) && coinMimicState == CoinMimicState.IDLE) {
-            coinMimicState = CoinMimicState.TRANSFORM;
-            currentAnimationName = "TRANSFORM";
+            startTransforming();
         }
 
         if (coinMimicState == CoinMimicState.TRANSFORM) {
@@ -92,6 +91,13 @@ public class CoinMimicEnemy extends Enemy implements IDamagable {
         }
 
         super.update(player);
+    }
+
+    public void startTransforming() {
+        if (coinMimicState == CoinMimicState.IDLE) {
+            coinMimicState = CoinMimicState.TRANSFORM;
+            currentAnimationName = "TRANSFORM";
+        }
     }
 
 

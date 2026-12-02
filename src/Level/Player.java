@@ -1,5 +1,6 @@
 package Level;
 
+import Enemies.FinalBoss;
 import Enemies.GunPCannonBall;
 import Enemies.GunPOne;
 import Enemies.GunPTwelveShot;
@@ -889,7 +890,8 @@ public abstract class Player extends GameObject
             if (enemy.getMapEntityStatus() == MapEntityStatus.ACTIVE 
             && !(enemy instanceof GunPOne)
             && !(enemy instanceof GunPTwelveShot)
-            && attackBox.intersects(enemy))
+            && attackBox.intersects(enemy)
+            && (!(enemy instanceof FinalBoss) || ((FinalBoss) enemy).isDamageTargetHitBy(attackBox)))
             {
                 //enemy.setMapEntityStatus(MapEntityStatus.REMOVED);
                 if (enemy instanceof IDamagable) {

@@ -62,7 +62,8 @@ public class GunPCannonBall extends Enemy implements IBullet {
             if (enemy != this &&
                     enemy.getMapEntityStatus() == MapEntityStatus.ACTIVE &&
                     (!(enemy instanceof HeroEnemy) || ((HeroEnemy) enemy).canBeShot()) &&
-                    this.intersects(enemy)) {
+                    this.intersects(enemy) &&
+                    (!(enemy instanceof FinalBoss) || ((FinalBoss) enemy).isDamageTargetHitBy(this))) {
 				
                 if (enemy instanceof IDamagable) {
                         ((IDamagable) enemy).takeDamage(player.getCannonAmmoDamage());
