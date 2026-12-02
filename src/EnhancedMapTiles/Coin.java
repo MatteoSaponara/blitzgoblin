@@ -20,7 +20,7 @@ public class Coin extends EnhancedMapTile {
 
     public Coin(Point location)
     {
-        super(location.x + 6, location.y + 6, new SpriteSheet(ImageLoader.load("Coin.png"), 26, 26), TileType.PASSABLE);
+        super(location.x + 6, location.y + 6, new SpriteSheet(ImageLoader.load("coin.png"), 26, 26), TileType.PASSABLE);
     }
 
     @Override

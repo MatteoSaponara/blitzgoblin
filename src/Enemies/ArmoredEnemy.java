@@ -15,7 +15,6 @@ import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
 import java.util.HashMap;
-import Enemies.DeathAnimEnemies;
 
 public class ArmoredEnemy extends Enemy implements IDamagable, IArmored {
     private float gravity = .5f;
@@ -32,7 +31,7 @@ public class ArmoredEnemy extends Enemy implements IDamagable, IArmored {
 
     public ArmoredEnemy (Point location, Direction facingDirection) {
         // Change BugEnemy.png to GoblinEnemy.png when the sprite is ready
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("enemygoblin.png"), 48, 52), "WALK_LEFT");
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Resources/enemygoblin.png"), 48, 52), "WALK_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
@@ -161,7 +160,7 @@ public class ArmoredEnemy extends Enemy implements IDamagable, IArmored {
         playDeathSound();
         spawnDeathParticles();
         this.mapEntityStatus = MapEntityStatus.REMOVED;
-        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
+        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "Resources/DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
     }
 
     private boolean inRange(Player player) {

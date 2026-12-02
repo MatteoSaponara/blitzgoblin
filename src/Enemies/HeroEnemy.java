@@ -32,7 +32,7 @@ public class HeroEnemy extends Enemy implements IDamagable {
     private int shakeTimer;
 
     public HeroEnemy(Point location, Direction facingDirection) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("hero.png"), 91, 85), "WALK_LEFT");
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Resources/hero.png"), 91, 85), "WALK_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }

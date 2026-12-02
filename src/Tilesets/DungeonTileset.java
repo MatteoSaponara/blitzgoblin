@@ -9,7 +9,7 @@ import java.util.ArrayList;
 public class DungeonTileset extends CommonTileset {
 
     public DungeonTileset() {
-        super("DungeonTileset.png");
+        super("Resources/DungeonTileset.png");
     }
 
     @Override

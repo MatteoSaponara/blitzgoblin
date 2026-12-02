@@ -30,13 +30,13 @@ public final class SlotMachineDisplay {
     private static final int BOSS_PREVIEW_HEIGHT = 35;
     private static final BufferedImage[] COIN_FRAMES = loadCoinFrames();
     private static final BufferedImage HEART_ICON =
-            ImageLoader.loadSubImage("heart.png", 0, 0, 30, 30);
+            ImageLoader.loadSubImage("Resources/heart.png", 0, 0, 30, 30);
     private static final BufferedImage GOBLIN_ICON =
-            ImageLoader.loadSubImage("enemygoblin.png", 0, 0, 48, 52);
+            ImageLoader.loadSubImage("Resources/enemygoblin.png", 0, 0, 48, 52);
     private static final BufferedImage GARGOYLE_ICON =
-            ImageLoader.loadSubImage("Walrus.png", 0, 0, 24, 24);
+            ImageLoader.loadSubImage("Resources/Walrus.png", 0, 0, 24, 24);
     private static final BufferedImage COIN_MIMIC_ICON =
-            ImageLoader.loadSubImage("fakecoin.png", 0, 0, 38, 43);
+            ImageLoader.loadSubImage("Resources/fakecoin.png", 0, 0, 38, 43);
     private static final Outcome[] SLOT_MACHINE_OUTCOMES = {
             Outcome.NOTHING, Outcome.EXTRA_HEART
     };
@@ -234,7 +234,7 @@ public final class SlotMachineDisplay {
     private static BufferedImage[] loadCoinFrames() {
         BufferedImage[] frames = new BufferedImage[8];
         for (int frame = 0; frame < frames.length; frame++) {
-            frames[frame] = ImageLoader.loadSubImage("hudcoin.png",
+            frames[frame] = ImageLoader.loadSubImage("Resources/hudcoin.png",
                     frame * (COIN_FRAME_SIZE + 1), 0, COIN_FRAME_SIZE, COIN_FRAME_HEIGHT);
         }
         return frames;

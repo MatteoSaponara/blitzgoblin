@@ -1,7 +1,5 @@
 package Maps;
 
-import Enemies.BugEnemy;
-import Enemies.DinosaurEnemy;
 import Enemies.GoblinEnemy;
 import Enemies.Turret;
 import Engine.ImageLoader;
@@ -44,7 +42,7 @@ public class MatteosTestMap extends Map{
         ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
 
         HorizontalMovingPlatform hmp = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(24, 6).getLocation(),
                 getMapTile(27, 6).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,

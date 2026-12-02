@@ -31,7 +31,7 @@ public class SlotMachine extends EnhancedMapTile {
 
     public SlotMachine(Point location) {
         super(location.x, location.y,
-                new SpriteSheet(ImageLoader.load("slotMachine.png"), FRAME_WIDTH, FRAME_HEIGHT),
+                new SpriteSheet(ImageLoader.load("Resources/slotMachine.png"), FRAME_WIDTH, FRAME_HEIGHT),
                 TileType.PASSABLE);
         setDrawsBehindEnemies(true);
     }

@@ -2,7 +2,6 @@ package Enemies;
 
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
-import Engine.Mouse;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
@@ -26,7 +25,7 @@ public class GunPOne extends Enemy {
 
     public GunPOne(Point spawnPoint, float targetX, float targetY) {
         super(spawnPoint.x-(3*4), spawnPoint.y-(3*4),
-                new SpriteSheet(ImageLoader.load("Bullet1.png"), 16, 16),"DEFAULT");
+                new SpriteSheet(ImageLoader.load("Resources/Bullet1.png"), 16, 16),"DEFAULT");
 
         movementSpeed = 8f;
         maxDistance = 3000f;

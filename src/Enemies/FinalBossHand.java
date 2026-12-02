@@ -38,7 +38,7 @@ public class FinalBossHand extends Enemy {
 
     private static HashMap<String, Frame[]> createAnimations(ImageEffect imageEffect) {
         SpriteSheet spriteSheet = new SpriteSheet(
-                ImageLoader.load("bossHand.png"), FRAME_WIDTH, FRAME_HEIGHT);
+                ImageLoader.load("Resources/bossHand.png"), FRAME_WIDTH, FRAME_HEIGHT);
         Frame[] idleFrames = new Frame[3];
         for (int i = 0; i < idleFrames.length; i++) {
             BufferedImage image = spriteSheet.getImage()

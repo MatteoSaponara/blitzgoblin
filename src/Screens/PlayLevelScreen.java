@@ -58,12 +58,12 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         this.heartFrames = new BufferedImage[HEART_FRAME_COUNT];
         for (int frame = 0; frame < HEART_FRAME_COUNT; frame++) {
             this.heartFrames[frame] = ImageLoader.loadSubImage(
-                    "heart.png", frame * (HEART_FRAME_SIZE + 1), 0, HEART_FRAME_SIZE, HEART_FRAME_SIZE);
+                    "Resources/heart.png", frame * (HEART_FRAME_SIZE + 1), 0, HEART_FRAME_SIZE, HEART_FRAME_SIZE);
         }
         this.coinFrames = new BufferedImage[COIN_FRAME_COUNT];
         for (int frame = 0; frame < COIN_FRAME_COUNT; frame++) {
             this.coinFrames[frame] = ImageLoader.loadSubImage(
-                    "hudcoin.png", frame * (COIN_FRAME_SIZE + 1), 0, COIN_FRAME_SIZE, COIN_FRAME_HEIGHT);
+                    "Resources/hudcoin.png", frame * (COIN_FRAME_SIZE + 1), 0, COIN_FRAME_SIZE, COIN_FRAME_HEIGHT);
         }
         this.heartAnimationTicks = 0;
         this.coinAnimationTicks = 0;
@@ -148,9 +148,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
                 if (player.getShotgun() != null && !player.isDeathGibsSpawned()) {
                     player.getShotgun().draw(graphicsHandler);
                     if(player.playerCanShootShotgun())
-                        graphicsHandler.drawImage(ImageLoader.load("gunui.png"), 27, 100, 55, 25);
+                        graphicsHandler.drawImage(ImageLoader.load("Resources/gunui.png"), 27, 100, 55, 25);
                     else
-                        graphicsHandler.drawImage(ImageLoader.load("gunuireload.png"), 27, 100, 55, 25);
+                        graphicsHandler.drawImage(ImageLoader.load("Resources/gunuireload.png"), 27, 100, 55, 25);
                     String ammoMode = player.getAmmoMode();
                     if (ammoMode.equals("single")) {
                         graphicsHandler.drawString("Single", 90, 120, new Font(Engine.Config.DEFAULT_FONT, Font.PLAIN, 20), Color.RED);

@@ -2,7 +2,6 @@ package Enemies;
 
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
-import Engine.Mouse;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
 import Interfaces.IArmored;
@@ -27,7 +26,7 @@ public class GunPCannonBall extends Enemy {
 
     public GunPCannonBall(Point spawnPoint, float targetX, float targetY) {
         super(spawnPoint.x-(3*4), spawnPoint.y-(3*4),
-                new SpriteSheet(ImageLoader.load("Bullet1.png"), 15, 15),"DEFAULT");
+                new SpriteSheet(ImageLoader.load("Resources/Bullet1.png"), 15, 15),"DEFAULT");
 
         movementSpeed = 4f;
         gravity = 0.05f;

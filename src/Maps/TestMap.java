@@ -1,20 +1,14 @@
 package Maps;
 
-import Enemies.BugEnemy;
 import Enemies.GoblinEnemy;
 import Enemies.HeroEnemy;
 import Enemies.Turret;
 import Enemies.CoinMimicEnemy;
-import Enemies.GargoyleEnemy;
-import Enemies.BlockMimicEnemy;
 import Engine.ImageLoader;
 import EnhancedMapTiles.Coin;
 import EnhancedMapTiles.EndLevelBox;
 import EnhancedMapTiles.HorizontalMovingPlatform;
 // Ammo pickup imports
-import EnhancedMapTiles.SingleAmmo;
-import EnhancedMapTiles.TwelveAmmo;
-import EnhancedMapTiles.CannonAmmo;
 import GameObject.Rectangle;
 import Level.*;
 import NPCs.Walrus;
@@ -76,7 +70,7 @@ public class TestMap extends Map {
         ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
 
         HorizontalMovingPlatform hmp = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(30, 5).getLocation(),
                 getMapTile(33, 5).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,
@@ -85,7 +79,7 @@ public class TestMap extends Map {
                 Direction.LEFT
         );
         HorizontalMovingPlatform hmp1 = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(34, 5).getLocation(),
                 getMapTile(37, 5).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,
@@ -94,7 +88,7 @@ public class TestMap extends Map {
                 Direction.LEFT
         );
         HorizontalMovingPlatform hmp2 = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(42, 3).getLocation(),
                 getMapTile(46, 3).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,
@@ -103,7 +97,7 @@ public class TestMap extends Map {
                 Direction.LEFT
         );
         HorizontalMovingPlatform hmp3 = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(42, 9).getLocation(),
                 getMapTile(47, 9).getLocation(),
                 2f,
@@ -113,7 +107,7 @@ public class TestMap extends Map {
                 Direction.RIGHT
         );
         HorizontalMovingPlatform hmp4 = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(49, 20).getLocation(),
                 getMapTile(54, 20).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,
@@ -123,7 +117,7 @@ public class TestMap extends Map {
         );
 
         HorizontalMovingPlatform hmp5 = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(49, 17).getLocation(),
                 getMapTile(54, 17).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,

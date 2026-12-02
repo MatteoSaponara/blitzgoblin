@@ -50,7 +50,7 @@ public class CreditsScreen extends Screen {
         luke = new SpriteFont("Luke Whelan", 245, 475, Config.DEFAULT_FONT, 20, Color.white);
         returnInstructionsLabel = new SpriteFont("Press Space to return to the menu", 20, 858, Config.DEFAULT_FONT, 30, Color.white);
         keyLocker.lockKey(Key.SPACE);
-        OkayScale = ImageLoader.load("BlitzGoblin_okay_scale.png");
+        OkayScale = ImageLoader.load("Resources/BlitzGoblin_okay_scale.png");
     }
 
     public void update() {

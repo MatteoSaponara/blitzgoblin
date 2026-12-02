@@ -9,6 +9,7 @@ import SpriteFont.SpriteFont;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.concurrent.ThreadLocalRandom;
 import Engine.AudioManager;
 
@@ -51,14 +52,16 @@ public class MenuScreen extends Screen {
 
 
     public static void loadCustomFont() {
-        try {
-            File fontFile = new File(Config.RESOURCES_PATH+Config.DEFAULT_FONT_FILENAME);
+        String resourcePath = "Resources/Jacquard12-Regular.ttf";
+        try (InputStream fontStream = MenuScreen.class.getClassLoader().getResourceAsStream(resourcePath)) {
+            if (fontStream == null) {
+                throw new IOException("Font resource not found on classpath: " + resourcePath);
+            }
 
-            customFont = Font.createFont(Font.TRUETYPE_FONT, fontFile);
+            customFont = Font.createFont(Font.TRUETYPE_FONT, fontStream);
 
             GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
             ge.registerFont(customFont);
-            
         } catch (IOException | FontFormatException e) {
             e.printStackTrace();
             // Fallback font if loading fails

@@ -100,14 +100,14 @@ public class GamePanel extends JPanel {
 	
 	public static void triggerJumpscare() {
 		if (jumpscareTimer == 0) {
-        jumpscareImage = ImageLoader.load("fakecoinJumpScare.png");
+        jumpscareImage = ImageLoader.load("Resources/fakecoinJumpScare.png");
         jumpscareTimer = JUMPSCARE_DURATION;
 		}
 	}
 	
 	public static void triggerBlockMimicJumpscare() {
     if (jumpscareTimer == 0) {
-        jumpscareImage = ImageLoader.load("MimicBlockJumpScare.png");
+        jumpscareImage = ImageLoader.load("Resources/MimicBlockJumpScare.png");
         jumpscareTimer = JUMPSCARE_DURATION;
 		}
 	}

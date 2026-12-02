@@ -290,7 +290,7 @@ public class level2 extends Map {
         ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
 
         HorizontalMovingPlatform hmp = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(45, 23).getLocation(),
                 getMapTile(64, 23).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,

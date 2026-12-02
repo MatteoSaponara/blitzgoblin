@@ -2,12 +2,7 @@ package Enemies;
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
 import GameObject.Frame;
-import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
-import Level.MapEntity;
-import Level.MapEntityStatus;
-import Level.Player;
-import Utils.Direction;
 import Utils.Point;
 import Level.Enemy;
 import java.util.ArrayList;
@@ -30,7 +25,7 @@ public class Lever extends Enemy implements IDamagable{
     public Lever(Point startLocation) {
         // sprite is a single row of 2 frames, each 31x33 with 1px of padding between them
         // the art faces left by default, so the right-facing animations flip it
-        super(startLocation.x, startLocation.y, new SpriteSheet(ImageLoader.load("LeverWC6.png"), 35, 20), "DEFAULT");
+        super(startLocation.x, startLocation.y, new SpriteSheet(ImageLoader.load("Resources/LeverWC6.png"), 35, 20), "DEFAULT");
         this.startLocation = startLocation;
         this.setIsUpdateOffScreen(true);
         this.initialize();

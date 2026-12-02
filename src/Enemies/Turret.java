@@ -6,7 +6,6 @@ import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
-import Level.MapEntity;
 import Level.MapEntityStatus;
 import Level.Player;
 import Utils.Direction;
@@ -37,7 +36,7 @@ public class Turret extends Enemy implements IDamagable{
     public Turret(Point startLocation, Direction facingDirection) {
         // sprite is a single row of 2 frames, each 31x33 with 1px of padding between them
         // the art faces left by default, so the right-facing animations flip it
-        super(startLocation.x, startLocation.y, new SpriteSheet(ImageLoader.load("Turret.png"), 31, 33), "TURRET_LEFT");
+        super(startLocation.x, startLocation.y, new SpriteSheet(ImageLoader.load("Resources/turret.png"), 31, 33), "TURRET_LEFT");
         this.startLocation = startLocation;
         this.startFacingDirection = facingDirection;
         this.initialize();
@@ -165,7 +164,7 @@ public class Turret extends Enemy implements IDamagable{
         playDeathSound();
         spawnDeathParticles();
         this.mapEntityStatus = MapEntityStatus.REMOVED;
-        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
+        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "Resources/DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
     }
 
 

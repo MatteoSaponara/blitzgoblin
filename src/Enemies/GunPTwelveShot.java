@@ -24,7 +24,7 @@ public class GunPTwelveShot extends Enemy {
 
     public GunPTwelveShot(Point spawnPoint, float targetX, float targetY) {
         super(spawnPoint.x-(3*4), spawnPoint.y-(3*4),
-                new SpriteSheet(ImageLoader.load("Bullet1.png"), 7, 7),"DEFAULT");
+                new SpriteSheet(ImageLoader.load("Resources/Bullet1.png"), 7, 7),"DEFAULT");
 
         movementSpeed = 12f;
         maxDistance = 3000f;

@@ -42,7 +42,7 @@ public class Fireball extends Enemy implements IDamagable {
     }
 
     private Fireball(Point location, float movementSpeed, int existenceFrames, boolean hasExistenceLimit, Direction direction) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Fireball.png"), 30, 30), "DEFAULT");
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Resources/Fireball.png"), 30, 30), "DEFAULT");
         this.direction = direction;
         this.movementSpeed = direction == Direction.RIGHT ? Math.abs(movementSpeed) : -Math.abs(movementSpeed);
         this.existenceFrames = existenceFrames;
@@ -158,7 +158,7 @@ public class Fireball extends Enemy implements IDamagable {
     }
     public void die() {
         this.mapEntityStatus = MapEntityStatus.REMOVED;
-        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "DeathAnimationEnemies2.png", 32, 32, 4, 6, 1f));
+        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "Resources/DeathAnimationEnemies2.png", 32, 32, 4, 6, 1f));
     }
     
     

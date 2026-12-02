@@ -9,7 +9,6 @@ import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
 import Level.Player;
-import Level.Shotgun;
 
 import java.util.HashMap;
 
@@ -31,7 +30,7 @@ public class Cat extends Player {
 
     public Cat(float x, float y, boolean hasShotgun) {
         // updated spritesheet is a single row of 12 frames, each 73x54 with 1px of padding between them
-        super(new SpriteSheet(ImageLoader.load(hasShotgun ? "goblinarmless.png" : "goblin.png"), 73, 54),
+        super(new SpriteSheet(ImageLoader.load(hasShotgun ? "Resources/goblinarmless.png" : "Resources/goblin.png"), 73, 54),
                 x, y, "STAND_RIGHT", hasShotgun);
         spriteHasShotgun = hasShotgun;
         gravity = .5f;
@@ -59,7 +58,7 @@ public class Cat extends Player {
     public void update() {
         if (spriteHasShotgun != hasShotgun()) {
             spriteHasShotgun = hasShotgun();
-            String spriteSheetName = spriteHasShotgun ? "goblinarmless.png" : "goblin.png";
+            String spriteSheetName = spriteHasShotgun ? "Resources/goblinarmless.png" : "Resources/goblin.png";
             animations = loadAnimations(new SpriteSheet(ImageLoader.load(spriteSheetName), 73, 54));
             setCurrentAnimationFrameIndex(0);
             updateCurrentFrame();

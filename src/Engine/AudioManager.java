@@ -7,25 +7,46 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
-import java.io.ByteArrayOutputStream;
+import java.io.BufferedInputStream;
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class AudioManager {
     private static final AudioManager INSTANCE = new AudioManager();
-    private static final String AUDIO_PATH = Config.RESOURCES_PATH + "Audio" + File.separator;
-    private static final String SOUND_EFFECT_PATH = AUDIO_PATH + "sfx" + File.separator;
-    private static final String MUSIC_PATH = AUDIO_PATH + "music" + File.separator;
+
+    private static final String AUDIO_RESOURCE_ROOT = "Audio/";
+    private static final String SFX_RESOURCE_DIR = AUDIO_RESOURCE_ROOT + "sfx/";
+    private static final String MUSIC_RESOURCE_DIR = AUDIO_RESOURCE_ROOT + "Music/";
+    private static final String EFFECTS_CONFIG_RESOURCE = SFX_RESOURCE_DIR + "effects.txt";
+
     private static final float SOUND_EFFECT_GAIN_DB = -8.0f;
     private static final int INITIAL_SOUND_EFFECT_VOICES = 2;
     private static final int PITCH_VARIANT_COUNT = 5;
+
+    private static final String[] BUNDLED_SFX_FILES = {
+            "bustflesh1.wav",
+            "bustflesh2.wav",
+            "chime1.wav",
+            "chime2.wav",
+            "chime3.wav",
+            "hurt1.wav",
+            "hurt2.wav",
+            "hurt3.wav",
+            "jump.wav",
+            "land.wav",
+            "shotgun.wav",
+            "shotgunpump.wav"
+    };
 
     private final Map<String, List<Clip>> soundEffects = new HashMap<>();
     private final Map<String, PitchVariation> soundEffectPitchVariations = new HashMap<>();
@@ -41,16 +62,9 @@ public final class AudioManager {
     }
 
     public synchronized void initializeSoundEffects() {
-        File soundEffectDirectory = new File(SOUND_EFFECT_PATH);
-        File[] soundEffectFiles = soundEffectDirectory.listFiles(
-                (directory, name) -> name.toLowerCase(java.util.Locale.ROOT).endsWith(".wav"));
-        if (soundEffectFiles == null) {
-            throw new IllegalStateException("Unable to list sound effects in: " + soundEffectDirectory);
-        }
+        Map<String, SoundEffectSettings> settings = loadSoundEffectSettings();
 
-        Map<String, SoundEffectSettings> settings = loadSoundEffectSettings(soundEffectDirectory);
-        for (File soundEffectFile : soundEffectFiles) {
-            String fileName = soundEffectFile.getName();
+        for (String fileName : BUNDLED_SFX_FILES) {
             SoundEffectSettings effectSettings = settings.remove(fileName);
             if (effectSettings != null) {
                 if (effectSettings.gainDb != null) {
@@ -65,8 +79,9 @@ public final class AudioManager {
             }
             preloadSoundEffect(fileName);
         }
+
         if (!settings.isEmpty()) {
-            throw new IllegalStateException("Sound effect settings reference missing WAV files: " + settings.keySet());
+            throw new IllegalStateException("Sound effect settings reference unknown or missing WAV files: " + settings.keySet());
         }
     }
 
@@ -81,9 +96,9 @@ public final class AudioManager {
                 float pitchSemitones = variation == null
                         ? 0
                         : variation.getVariantSemitones(i, voiceCount);
-                clips.add(loadClip(SOUND_EFFECT_PATH, fileName, true, pitchSemitones));
+                clips.add(loadClip(SFX_RESOURCE_DIR, fileName, true, pitchSemitones));
             }
-            if (playbackKeepAlive == null) {
+            if (playbackKeepAlive == null && !clips.isEmpty()) {
                 warmUpPlaybackLine(clips.get(0).getFormat());
             }
             soundEffects.put(fileName, clips);
@@ -112,7 +127,7 @@ public final class AudioManager {
         validateGain(gainDb);
         preloadSoundEffect(fileName);
         List<Clip> clips = soundEffects.get(fileName);
-        Clip clip = null;
+        Clip clip;
         List<Clip> availableClips = new ArrayList<>();
         for (Clip availableClip : clips) {
             if (!availableClip.isRunning()) {
@@ -122,7 +137,7 @@ public final class AudioManager {
         if (availableClips.isEmpty()) {
             PitchVariation variation = soundEffectPitchVariations.get(fileName);
             float pitchSemitones = variation == null ? 0 : variation.getRandomSemitones();
-            clip = loadClip(SOUND_EFFECT_PATH, fileName, true, pitchSemitones);
+            clip = loadClip(SFX_RESOURCE_DIR, fileName, true, pitchSemitones);
             clips.add(clip);
         } else {
             clip = availableClips.get(ThreadLocalRandom.current().nextInt(availableClips.size()));
@@ -160,7 +175,7 @@ public final class AudioManager {
             return;
         }
 
-        Clip nextMusic = loadClip(MUSIC_PATH, fileName, false, 0);
+        Clip nextMusic = loadClip(MUSIC_RESOURCE_DIR, fileName, false, 0);
         if (music != null) {
             music.stop();
             music.close();
@@ -194,13 +209,20 @@ public final class AudioManager {
         soundEffects.clear();
     }
 
-    private Map<String, SoundEffectSettings> loadSoundEffectSettings(File soundEffectDirectory) {
-        File settingsFile = new File(soundEffectDirectory, "effects.txt");
-        Map<String, SoundEffectSettings> settings = new HashMap<>();
-        if (!settingsFile.isFile()) {
-            return settings;
+    private InputStream openResource(String resourcePath) {
+        ClassLoader classLoader = AudioManager.class.getClassLoader();
+        InputStream stream = classLoader.getResourceAsStream(resourcePath);
+        if (stream == null) {
+            throw new IllegalStateException("Missing classpath resource in JAR/resources: " + resourcePath);
         }
-        try (BufferedReader reader = new BufferedReader(new FileReader(settingsFile))) {
+        return stream;
+    }
+
+    private Map<String, SoundEffectSettings> loadSoundEffectSettings() {
+        Map<String, SoundEffectSettings> settings = new HashMap<>();
+
+        try (InputStream stream = openResource(EFFECTS_CONFIG_RESOURCE);
+             BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
@@ -209,69 +231,69 @@ public final class AudioManager {
                 if (trimmedLine.isEmpty() || trimmedLine.startsWith("#")) {
                     continue;
                 }
-                parseSoundEffectSettingLine(settings, trimmedLine, settingsFile, lineNumber);
+                parseSoundEffectSettingLine(settings, trimmedLine, lineNumber);
             }
             return settings;
         } catch (IOException e) {
-            throw new IllegalStateException("Unable to load sound effect settings: " + settingsFile, e);
+            throw new IllegalStateException("Unable to load sound effect settings from " + EFFECTS_CONFIG_RESOURCE, e);
         }
     }
 
     private void parseSoundEffectSettingLine(
-            Map<String, SoundEffectSettings> settings, String line, File settingsFile, int lineNumber) {
+            Map<String, SoundEffectSettings> settings, String line, int lineNumber) {
         String[] tokens = line.split("\\s+");
-        if (tokens[0].contains(File.separator) || tokens[0].contains("/")
-                || !tokens[0].toLowerCase(java.util.Locale.ROOT).endsWith(".wav")) {
+        if (tokens[0].contains("/") || tokens[0].contains("\\")
+                || !tokens[0].toLowerCase(Locale.ROOT).endsWith(".wav")) {
             throw new IllegalStateException(
-                    "Expected a WAV filename followed by settings at " + settingsFile + ":" + lineNumber);
+                    "Expected a WAV filename followed by settings at " + EFFECTS_CONFIG_RESOURCE + ":" + lineNumber);
         }
         SoundEffectSettings effectSettings = new SoundEffectSettings();
         for (int i = 1; i < tokens.length; i++) {
             String[] setting = tokens[i].split("=", 2);
             if (setting.length != 2 || setting[1].isEmpty()) {
                 throw new IllegalStateException(
-                        "Expected key=value setting at " + settingsFile + ":" + lineNumber);
+                        "Expected key=value setting at " + EFFECTS_CONFIG_RESOURCE + ":" + lineNumber);
             }
             float value;
             try {
                 value = Float.parseFloat(setting[1]);
             } catch (NumberFormatException e) {
                 throw new IllegalStateException(
-                        "Invalid number at " + settingsFile + ":" + lineNumber + ": " + setting[1], e);
+                        "Invalid number at " + EFFECTS_CONFIG_RESOURCE + ":" + lineNumber + ": " + setting[1], e);
             }
             switch (setting[0]) {
                 case "gain":
                     if (effectSettings.gainDb != null) {
-                        throw duplicateSetting(settingsFile, lineNumber, setting[0]);
+                        throw duplicateSetting(lineNumber, setting[0]);
                     }
                     effectSettings.gainDb = value;
                     break;
                 case "pitchMin":
                     if (effectSettings.pitchMin != null) {
-                        throw duplicateSetting(settingsFile, lineNumber, setting[0]);
+                        throw duplicateSetting(lineNumber, setting[0]);
                     }
                     effectSettings.pitchMin = value;
                     break;
                 case "pitchMax":
                     if (effectSettings.pitchMax != null) {
-                        throw duplicateSetting(settingsFile, lineNumber, setting[0]);
+                        throw duplicateSetting(lineNumber, setting[0]);
                     }
                     effectSettings.pitchMax = value;
                     break;
                 default:
                     throw new IllegalStateException(
-                            "Unknown setting at " + settingsFile + ":" + lineNumber + ": " + setting[0]);
+                            "Unknown setting at " + EFFECTS_CONFIG_RESOURCE + ":" + lineNumber + ": " + setting[0]);
             }
         }
         if (settings.put(tokens[0], effectSettings) != null) {
             throw new IllegalStateException(
-                    "Duplicate sound effect settings at " + settingsFile + ":" + lineNumber + ": " + tokens[0]);
+                    "Duplicate sound effect settings at " + EFFECTS_CONFIG_RESOURCE + ":" + lineNumber + ": " + tokens[0]);
         }
     }
 
-    private IllegalStateException duplicateSetting(File settingsFile, int lineNumber, String settingName) {
+    private IllegalStateException duplicateSetting(int lineNumber, String settingName) {
         return new IllegalStateException(
-                "Duplicate setting at " + settingsFile + ":" + lineNumber + ": " + settingName);
+                "Duplicate setting at " + EFFECTS_CONFIG_RESOURCE + ":" + lineNumber + ": " + settingName);
     }
 
     private void validateGain(float gainDb) {
@@ -296,43 +318,47 @@ public final class AudioManager {
         }
     }
 
-    private Clip loadClip(String audioPath, String fileName, boolean soundEffect, float pitchSemitones) {
+    private Clip loadClip(String resourceDir, String fileName, boolean soundEffect, float pitchSemitones) {
         if (fileName == null || fileName.trim().isEmpty()) {
             throw new IllegalArgumentException("Audio file name must not be empty.");
         }
 
-        File audioFile = new File(audioPath, fileName);
+        String resourcePath = resourceDir + fileName;
         Clip clip = null;
-        try {
-            try (AudioInputStream sourceStream = AudioSystem.getAudioInputStream(audioFile)) {
-                AudioFormat sourceFormat = sourceStream.getFormat();
-                int channels = sourceFormat.getChannels();
-                float sampleRate = sourceFormat.getSampleRate();
-                AudioFormat playbackFormat = new AudioFormat(
-                        AudioFormat.Encoding.PCM_SIGNED,
-                        sampleRate,
-                        16,
-                        channels,
-                        channels * 2,
-                        sampleRate,
-                        false);
-                AudioInputStream convertedStream = sourceStream;
-                if (!sourceFormat.matches(playbackFormat)) {
-                    if (!AudioSystem.isConversionSupported(playbackFormat, sourceFormat)) {
-                        throw new IllegalStateException(
-                                "Unable to convert audio format for playback: " + sourceFormat);
-                    }
-                    convertedStream = AudioSystem.getAudioInputStream(playbackFormat, sourceStream);
+        try (InputStream rawStream = openResource(resourcePath);
+             InputStream bufferedStream = new BufferedInputStream(rawStream);
+             AudioInputStream sourceStream = AudioSystem.getAudioInputStream(bufferedStream)) {
+
+            AudioFormat sourceFormat = sourceStream.getFormat();
+            int channels = sourceFormat.getChannels();
+            float sampleRate = sourceFormat.getSampleRate();
+            AudioFormat playbackFormat = new AudioFormat(
+                    AudioFormat.Encoding.PCM_SIGNED,
+                    sampleRate,
+                    16,
+                    channels,
+                    channels * 2,
+                    sampleRate,
+                    false);
+
+            AudioInputStream convertedStream = sourceStream;
+            if (!sourceFormat.matches(playbackFormat)) {
+                if (!AudioSystem.isConversionSupported(playbackFormat, sourceFormat)) {
+                    throw new IllegalStateException(
+                            "Unable to convert audio format for playback: " + sourceFormat);
                 }
-                try (AudioInputStream audioStream = convertedStream) {
-                    byte[] audioData = readAudioData(audioStream);
-                    if (pitchSemitones != 0) {
-                        audioData = shiftPitch(audioData, playbackFormat, pitchSemitones);
-                    }
-                    clip = AudioSystem.getClip();
-                    clip.open(playbackFormat, audioData, 0, audioData.length);
-                }
+                convertedStream = AudioSystem.getAudioInputStream(playbackFormat, sourceStream);
             }
+
+            try (AudioInputStream audioStream = convertedStream) {
+                byte[] audioData = readAudioData(audioStream);
+                if (pitchSemitones != 0) {
+                    audioData = shiftPitch(audioData, playbackFormat, pitchSemitones);
+                }
+                clip = AudioSystem.getClip();
+                clip.open(playbackFormat, audioData, 0, audioData.length);
+            }
+
             if (soundEffect) {
                 applySoundEffectGain(clip, soundEffectGains.getOrDefault(fileName, SOUND_EFFECT_GAIN_DB));
             }
@@ -341,7 +367,7 @@ public final class AudioManager {
             if (clip != null) {
                 clip.close();
             }
-            throw new IllegalStateException("Unable to load audio file: " + audioFile, e);
+            throw new IllegalStateException("Unable to load audio file: " + resourcePath, e);
         }
     }
 

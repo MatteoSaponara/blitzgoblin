@@ -44,7 +44,7 @@ public class FinalBoss extends Enemy implements IDamagable {
 
     public FinalBoss(Point location) {
         super(location.x, location.y,
-                new SpriteSheet(ImageLoader.load("slotboss.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
+                new SpriteSheet(ImageLoader.load("Resources/slotboss.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
         startPositionY += getDisplayHeight() - getSlotMachineDisplayHeight();
         movementDirection = Direction.LEFT;
         initialize();
@@ -263,7 +263,7 @@ public class FinalBoss extends Enemy implements IDamagable {
 
     private Frame[] createSlotMachineIdleFrames() {
         SpriteSheet spriteSheet = new SpriteSheet(
-                ImageLoader.load("slotMachine.png"), SLOT_MACHINE_FRAME_WIDTH, SLOT_MACHINE_FRAME_HEIGHT);
+                ImageLoader.load("Resources/slotMachine.png"), SLOT_MACHINE_FRAME_WIDTH, SLOT_MACHINE_FRAME_HEIGHT);
         Frame[] frames = new Frame[3];
         for (int i = 0; i < frames.length; i++) {
             frames[i] = new FrameBuilder(

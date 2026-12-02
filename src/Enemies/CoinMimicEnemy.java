@@ -3,16 +3,13 @@ package Enemies;
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
 import GameObject.Frame;
-import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
 import Level.Enemy;
-import Level.MapEntity;
 import Level.MapEntityStatus;
 import Level.MapTile;
 import Level.TileType;
 import Level.Player;
-import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
 import Engine.GamePanel;
@@ -31,7 +28,7 @@ public class CoinMimicEnemy extends Enemy implements IDamagable {
     protected CoinMimicState coinMimicState;
 
     public CoinMimicEnemy(Point location, Direction facingDirection) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("fakecoin.png"), 38, 43), "IDLE");
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Resources/fakecoin.png"), 38, 43), "IDLE");
         this.initialize();
     }
 
@@ -153,7 +150,7 @@ public class CoinMimicEnemy extends Enemy implements IDamagable {
         playDeathSound();
         spawnDeathParticles();
         this.mapEntityStatus = MapEntityStatus.REMOVED;
-        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
+        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "Resources/DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
     }
 
     // lifts the mimic 2px per update while the revealed form's hitbox would overlap a solid tile, so it has

@@ -7,10 +7,8 @@ import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
 import Level.Enemy;
-import Level.MapEntity;
 import Level.MapEntityStatus;
 import Level.Player;
-import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
 
@@ -25,7 +23,7 @@ public class GhostWalrus extends Enemy implements IDamagable {
     private int health = 3;
 
     public GhostWalrus(Point location, Direction facingDirection) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("GhostWalrus.png"), 24, 24), "FLY_LEFT");
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Resources/GhostWalrus.png"), 24, 24), "FLY_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
@@ -115,7 +113,7 @@ public class GhostWalrus extends Enemy implements IDamagable {
     public void die() {
         spawnDeathParticles();
         this.mapEntityStatus = MapEntityStatus.REMOVED;
-        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
+        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "Resources/DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
     }
 
     private boolean inRange(Player player) {

@@ -15,7 +15,7 @@ import java.util.ArrayList;
 public class CommonTileset extends Tileset {
 
     public CommonTileset() {
-        this("CommonTileset.png");
+        this("Resources/CommonTileset.png");
     }
 
     protected CommonTileset(String imageFileName) {

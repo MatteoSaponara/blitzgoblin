@@ -114,22 +114,8 @@ public abstract class Map {
     // reads in a map file to create the map's tilemap
     private void loadMapFile() {
         Scanner fileInput;
-        try {
-            // open map file that is located in the MAP_FILES_PATH directory
-            fileInput = new Scanner(new File(Config.MAP_FILES_PATH + this.mapFileName));
-        } catch(FileNotFoundException ex) {
-            // if map file does not exist, create a new one for this map (the map editor uses this)
-            System.out.println("Map file " + Config.MAP_FILES_PATH + this.mapFileName + " not found! Creating empty map file...");
 
-            try {
-                createEmptyMapFile();
-                fileInput = new Scanner(new File(Config.MAP_FILES_PATH + this.mapFileName));
-            } catch(IOException ex2) {
-                ex2.printStackTrace();
-                System.out.println("Failed to create an empty map file!");
-                throw new RuntimeException();
-            }
-        }
+        fileInput = new Scanner(Map.class.getClassLoader().getResourceAsStream(Config.MAP_FILES_PATH + this.mapFileName));
 
         // read in map width and height from the first line of map file
         this.width = fileInput.nextInt();

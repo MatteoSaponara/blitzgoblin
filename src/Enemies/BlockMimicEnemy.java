@@ -28,7 +28,7 @@ public class BlockMimicEnemy extends Enemy implements IDamagable {
     protected BlockMimicState blockMimicState;
     
     public BlockMimicEnemy(Point location, Direction facingDirection) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("MimicBlockTest14.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Resources/MimicBlockTest14.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
         this.initialize();
     }
 
@@ -138,7 +138,7 @@ public class BlockMimicEnemy extends Enemy implements IDamagable {
         playDeathSound();
         spawnDeathParticles();
         this.mapEntityStatus = MapEntityStatus.REMOVED;
-        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
+        getMap().addEnemy(new DeathAnimEnemies(new Point(getX(), getY()), "Resources/DeathAnimationEnemies.png", 32, 32, 4, 8, 1.4f));
     }
 
     private void riseOutOfSolidTiles() {

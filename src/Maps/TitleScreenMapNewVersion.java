@@ -14,7 +14,7 @@ public class TitleScreenMapNewVersion extends Map {
 
     public TitleScreenMapNewVersion() {
         super("title_screen_map_newversion.txt", new CommonTileset());
-        titleScreen = new Sprite(ImageLoader.load("titlescreen.png"));
+        titleScreen = new Sprite(ImageLoader.load("Resources/titlescreen.png"));
         titleScreen.setScale(Config.PIXEL_SCALE);
     }
 

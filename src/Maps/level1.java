@@ -93,7 +93,7 @@ public class level1 extends Map {
         ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
 
         HorizontalMovingPlatform hmp = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(56, 17).getLocation(),
                 getMapTile(62, 17).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,
@@ -102,7 +102,7 @@ public class level1 extends Map {
                 Direction.LEFT
         );
         HorizontalMovingPlatform hmp1 = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(56, 14).getLocation(),
                 getMapTile(62, 14).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,
@@ -111,7 +111,7 @@ public class level1 extends Map {
                 Direction.RIGHT
         );
         HorizontalMovingPlatform hmp2 = new HorizontalMovingPlatform(
-                ImageLoader.load("GreenPlatform.png"),
+                ImageLoader.load("Resources/GreenPlatform.png"),
                 getMapTile(56, 11).getLocation(),
                 getMapTile(62, 11).getLocation(),
                 TileType.JUMP_THROUGH_PLATFORM,
