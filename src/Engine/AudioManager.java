@@ -26,6 +26,8 @@ public final class AudioManager {
     private static final String SOUND_EFFECT_PATH = AUDIO_PATH + "sfx/";
     private static final String MUSIC_PATH = AUDIO_PATH + "music/";
     private static final float SOUND_EFFECT_GAIN_DB = -8.0f;
+    private static final float MUSIC_GAIN_DB = -2.5f;
+    private static final float MUSIC_33_PERCENT_GAIN_DB = -9.6f;
     private static final int INITIAL_SOUND_EFFECT_VOICES = 2;
     private static final int PITCH_VARIANT_COUNT = 5;
 
@@ -91,7 +93,7 @@ public final class AudioManager {
         List<Clip> clips = soundEffects.get(fileName);
         if (clips != null) {
             for (Clip clip : clips) {
-                applySoundEffectGain(clip, gainDb);
+                applyGain(clip, gainDb);
             }
         }
     }
@@ -119,7 +121,7 @@ public final class AudioManager {
         } else {
             clip = availableClips.get(ThreadLocalRandom.current().nextInt(availableClips.size()));
         }
-        applySoundEffectGain(clip, gainDb);
+        applyGain(clip, gainDb);
         clip.setFramePosition(0);
         clip.start();
     }
@@ -278,7 +280,7 @@ public final class AudioManager {
         }
     }
 
-    private void applySoundEffectGain(Clip clip, float gainDb) {
+    private void applyGain(Clip clip, float gainDb) {
         if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
             FloatControl gainControl = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
             gainControl.setValue(Math.max(
@@ -326,7 +328,12 @@ public final class AudioManager {
                 }
             }
             if (soundEffect) {
-                applySoundEffectGain(clip, soundEffectGains.getOrDefault(fileName, SOUND_EFFECT_GAIN_DB));
+                applyGain(clip, soundEffectGains.getOrDefault(fileName, SOUND_EFFECT_GAIN_DB));
+            } else {
+                float musicGain = "doubleTap.wav".equals(fileName) || "bossTheme.wav".equals(fileName)
+                        ? MUSIC_33_PERCENT_GAIN_DB
+                        : MUSIC_GAIN_DB;
+                applyGain(clip, musicGain);
             }
             return clip;
         } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {

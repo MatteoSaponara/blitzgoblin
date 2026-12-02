@@ -1,6 +1,7 @@
 package Maps;
 
 import Enemies.FinalBoss;
+import Engine.AudioManager;
 import Level.Enemy;
 import Level.EnhancedMapTile;
 import Level.Map;
@@ -14,6 +15,7 @@ public class BossRoom extends Map {
     public BossRoom() {
         super("BossRoom.txt", new GamblingTileset());
         playerStartPosition = getMapTile(2, 10).getLocation();
+        AudioManager.getInstance().playMusic("doubleTap.wav");
     }
 
     @Override

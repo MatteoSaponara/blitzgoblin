@@ -279,7 +279,12 @@ public class Camera extends Rectangle {
             }
         }
         for (Enemy enemy : activeEnemies) {
-            if (containsDraw(enemy)) {
+            if (!isPlayerProjectile(enemy) && containsDraw(enemy)) {
+                enemy.draw(graphicsHandler);
+            }
+        }
+        for (Enemy enemy : activeEnemies) {
+            if (isPlayerProjectile(enemy) && containsDraw(enemy)) {
                 enemy.draw(graphicsHandler);
             }
         }
@@ -293,6 +298,12 @@ public class Camera extends Rectangle {
                 npc.draw(graphicsHandler);
             }
         }
+    }
+
+    private boolean isPlayerProjectile(Enemy enemy) {
+        return enemy instanceof GunPOne
+                || enemy instanceof GunPTwelveShot
+                || enemy instanceof GunPCannonBall;
     }
 
     // checks if a game object's position falls within the camera's current radius

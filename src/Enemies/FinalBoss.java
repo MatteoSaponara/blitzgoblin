@@ -8,6 +8,8 @@ import Engine.ImageLoader;
 import EnhancedMapTiles.SlotMachineDisplay;
 import GameObject.Frame;
 import GameObject.ImageEffect;
+import GameObject.IntersectableRectangle;
+import GameObject.Rectangle;
 import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
 import Level.Enemy;
@@ -45,6 +47,10 @@ public class FinalBoss extends Enemy implements IDamagable {
     private static final float SLOT_MACHINE_BOUNDS_Y = 104;
     private static final int SLOT_MACHINE_BOUNDS_WIDTH = 34;
     private static final int SLOT_MACHINE_BOUNDS_HEIGHT = 34;
+    private static final float BOSS_EYEBALL_BOUNDS_X = 107;
+    private static final float BOSS_EYEBALL_BOUNDS_Y = 159;
+    private static final int BOSS_EYEBALL_BOUNDS_WIDTH = 34;
+    private static final int BOSS_EYEBALL_BOUNDS_HEIGHT = 34;
 
     private int movementSpeed = 2;
     private Direction movementDirection;
@@ -57,6 +63,7 @@ public class FinalBoss extends Enemy implements IDamagable {
     private int handSlideTimer;
     private int deathShakeFrame;
     private int deathExplosionSpawnTimer;
+    private boolean pendingHandDamageFlash;
     private final BufferedImage[] deathExplosionFrames;
     private final ArrayList<DeathExplosion> deathExplosions = new ArrayList<>();
     private final ArrayList<Enemy> spawnedMinions = new ArrayList<>();
@@ -84,6 +91,7 @@ public class FinalBoss extends Enemy implements IDamagable {
         handSlideTimer = 0;
         deathShakeFrame = 0;
         deathExplosionSpawnTimer = 0;
+        pendingHandDamageFlash = false;
         deathExplosions.clear();
         spawnedMinions.clear();
         currentPlayer = null;
@@ -109,6 +117,7 @@ public class FinalBoss extends Enemy implements IDamagable {
             transitionTimer--;
             if (transitionTimer <= 0) {
                 finalBossState = FinalBossState.HANDS_SLIDING;
+                AudioManager.getInstance().playMusic("bossTheme.wav");
                 currentAnimationName = getMovementAnimationName();
                 hands[0] = new FinalBossHand(new Point(getX(), getY()), ImageEffect.NONE);
                 hands[1] = new FinalBossHand(new Point(getX(), getY()), ImageEffect.FLIP_HORIZONTAL);
@@ -116,6 +125,11 @@ public class FinalBoss extends Enemy implements IDamagable {
                 float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
                 hands[0].setLocation(centerX, centerY);
                 hands[1].setLocation(centerX, centerY);
+                if (pendingHandDamageFlash) {
+                    hands[0].flashOnBossDamage();
+                    hands[1].flashOnBossDamage();
+                    pendingHandDamageFlash = false;
+                }
                 handSlideTimer = HAND_SLIDE_DURATION;
                 getMap().addEnemy(hands[0]);
                 getMap().addEnemy(hands[1]);
@@ -319,6 +333,21 @@ public class FinalBoss extends Enemy implements IDamagable {
         return MAX_HEALTH;
     }
 
+    public boolean isDamageTargetHitBy(IntersectableRectangle attack) {
+        boolean transformed = finalBossState != FinalBossState.IDLE;
+        float targetX = transformed ? BOSS_EYEBALL_BOUNDS_X : SLOT_MACHINE_BOUNDS_X;
+        float targetY = transformed ? BOSS_EYEBALL_BOUNDS_Y : SLOT_MACHINE_BOUNDS_Y;
+        int targetWidth = transformed ? BOSS_EYEBALL_BOUNDS_WIDTH : SLOT_MACHINE_BOUNDS_WIDTH;
+        int targetHeight = transformed ? BOSS_EYEBALL_BOUNDS_HEIGHT : SLOT_MACHINE_BOUNDS_HEIGHT;
+        Rectangle targetBounds = new Rectangle(
+                getX() + targetX * SPRITE_SCALE,
+                getY() + targetY * SPRITE_SCALE,
+                targetWidth,
+                targetHeight,
+                SPRITE_SCALE);
+        return targetBounds.intersects(attack);
+    }
+
     public boolean hasTransformed() {
         return finalBossState != FinalBossState.IDLE;
     }
@@ -329,6 +358,13 @@ public class FinalBoss extends Enemy implements IDamagable {
 
     public void takeDamage(int damage) {
         if (damage > 0) {
+            startDamageFlash();
+            if (hands[0] == null) {
+                pendingHandDamageFlash = true;
+            } else {
+                hands[0].flashOnBossDamage();
+                hands[1].flashOnBossDamage();
+            }
             startTransformation();
         }
         health -= damage;
@@ -386,6 +422,7 @@ public class FinalBoss extends Enemy implements IDamagable {
             return;
         }
 
+        AudioManager.getInstance().stopMusic();
         finalBossState = FinalBossState.TRANSFORMING;
         currentAnimationName = "TRANSFORM";
         transitionTimer = TRANSITION_DELAY;
@@ -469,9 +506,12 @@ public class FinalBoss extends Enemy implements IDamagable {
             case ARMORED:
                 addSpawnedMinion(new ArmoredEnemy(spawnLocation, facingDirection));
                 break;
-            case COIN_MIMIC:
-                addSpawnedMinion(new CoinMimicEnemy(spawnLocation, facingDirection));
+            case COIN_MIMIC: {
+                CoinMimicEnemy coinMimic = new CoinMimicEnemy(spawnLocation, facingDirection);
+                coinMimic.startTransforming();
+                addSpawnedMinion(coinMimic);
                 break;
+            }
             default:
                 throw new IllegalStateException("Unsupported boss roll outcome: " + outcome);
         }

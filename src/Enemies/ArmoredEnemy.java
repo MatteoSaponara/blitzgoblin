@@ -33,8 +33,7 @@ public class ArmoredEnemy extends Enemy implements IDamagable, IArmored {
     private int health = 80;
 
     public ArmoredEnemy (Point location, Direction facingDirection) {
-        // Change BugEnemy.png to GoblinEnemy.png when the sprite is ready
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("enemygoblin.png"), 48, 52), "WALK_LEFT");
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("armoredgoblin.png"), 48, 52), "WALK_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
@@ -98,6 +97,14 @@ public class ArmoredEnemy extends Enemy implements IDamagable, IArmored {
         currentAnimationName = (walking ? "WALK_" : "IDLE_") + (facingDirection == Direction.RIGHT ? "RIGHT" : "LEFT");
 
         super.update(player);
+    }
+
+    @Override
+    public void PushObjectX(float xValue) {
+    }
+
+    @Override
+    public void PushObjectY(float yValue) {
     }
 
     @Override
