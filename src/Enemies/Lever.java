@@ -1,5 +1,6 @@
 package Enemies;
 import Builders.FrameBuilder;
+import Engine.AudioManager;
 import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.ImageEffect;
@@ -19,7 +20,7 @@ import Interfaces.IDamagable;
 
 public class Lever extends Enemy implements IDamagable{
     protected Point startLocation;
-    protected float leverCooldown = 1f;
+    protected float leverCooldown = 0.5f;
     protected float leverCooldownTimer = 0;
 
     //private int health;
@@ -70,6 +71,7 @@ public class Lever extends Enemy implements IDamagable{
 		} else {
 			this.currentAnimationName = "DEFAULT";
 		}
+        AudioManager.getInstance().playSoundEffect("lever.wav");
         
         System.out.println("flipping door");
         for (EnhancedMapTile tile : enhancedMapTiles) {

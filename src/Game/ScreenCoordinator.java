@@ -107,6 +107,9 @@ public class ScreenCoordinator extends Screen {
 			case 5:
 				setGameState(GameState.LEVEL3);
 				break;
+			case 7:
+				setGameState(GameState.LEVEL4);
+				break;
 			default:
 				currentLevel = 0;
 				setGameState(GameState.MENU);

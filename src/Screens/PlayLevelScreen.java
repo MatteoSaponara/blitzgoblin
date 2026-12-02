@@ -10,6 +10,7 @@ import Level.Player;
 import Level.PlayerListener;
 import Maps.BossRoom;
 import Maps.GamblingRoom;
+import Maps.level4;
 import Players.Cat;
 import java.awt.Color;
 import java.awt.Font;
@@ -80,7 +81,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         player.setPlayerHealth(maxHealth);
         player.setTemporaryHearts(screenCoordinator.getBonustemporaryHearts());
    
-        if (map instanceof GamblingRoom || map instanceof BossRoom) {
+        if (map instanceof GamblingRoom || map instanceof BossRoom || map instanceof level4) {
             player.pickupShotgun();
             player.unlockSingleAmmo();
         }
