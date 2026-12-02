@@ -14,9 +14,12 @@ import java.util.HashMap;
 
 // This class is for the walrus NPC
 public class Walrus extends NPC {
+    private static final int FRAME_WIDTH = 50;
+    private static final int FRAME_HEIGHT = 42;
 
     public Walrus(Point location) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Walrus.png"), 24, 24), "TAIL_DOWN");
+        super(location.x, location.y,
+                new SpriteSheet(ImageLoader.load("walrusNew.png"), FRAME_WIDTH, FRAME_HEIGHT), "TAIL_DOWN");
         isInteractable = true;
         talkedToTime = 200;
         textbox.setText("uh");
@@ -38,15 +41,15 @@ public class Walrus extends NPC {
     @Override
     public HashMap<String, Frame[]> loadAnimations(SpriteSheet spriteSheet) {
         return new HashMap<String, Frame[]>() {{
-           put("TAIL_DOWN", new Frame[] {
-                   new FrameBuilder(spriteSheet.getSprite(0, 0))
-                           .withScale(3)
-                           .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
-                           .build()
-           });
+            put("TAIL_DOWN", new Frame[] {
+                    new FrameBuilder(spriteSheet.getImage().getSubimage(0, 0, FRAME_WIDTH, FRAME_HEIGHT))
+                            .withScale(1.4f)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build()
+            });
             put("TAIL_UP", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(1, 0))
-                            .withScale(3)
+                    new FrameBuilder(spriteSheet.getImage().getSubimage(FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT))
+                            .withScale(1.4f)
                             .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
                             .build()
             });
