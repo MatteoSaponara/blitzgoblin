@@ -61,7 +61,8 @@ public class GunPTwelveShot extends Enemy implements IBullet {
                     enemy.getMapEntityStatus() == MapEntityStatus.ACTIVE 
                     && !(enemy instanceof GunPTwelveShot)
                     && (!(enemy instanceof HeroEnemy) || ((HeroEnemy) enemy).canBeShot())
-                    && this.intersects(enemy)) {
+                    && this.intersects(enemy)
+                    && (!(enemy instanceof FinalBoss) || ((FinalBoss) enemy).isDamageTargetHitBy(this))) {
                 if (enemy instanceof IDamagable) {
                     if(!(enemy instanceof IArmored)) {
                         ((IDamagable) enemy).takeDamage(player.getTwelveAmmoDamage());

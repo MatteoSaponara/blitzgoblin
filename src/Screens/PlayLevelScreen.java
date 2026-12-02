@@ -1,6 +1,7 @@
 package Screens;
 
 import Enemies.FinalBoss;
+import Engine.AudioManager;
 import Engine.GamePanel;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
@@ -446,6 +447,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
 
     public void resetLevel() {
 		map.reset();
+        if (map instanceof BossRoom) {
+            AudioManager.getInstance().playMusic("doubleTap.wav");
+        }
         initialize();
     }
 

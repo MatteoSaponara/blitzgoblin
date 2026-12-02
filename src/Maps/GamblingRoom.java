@@ -2,6 +2,7 @@ package Maps;
 
 import EnhancedMapTiles.EndLevelBox;
 import EnhancedMapTiles.SlotMachine;
+import Engine.AudioManager;
 import Level.Enemy;
 import Level.EnhancedMapTile;
 import Level.Map;
@@ -15,6 +16,7 @@ public class GamblingRoom extends Map {
     public GamblingRoom() {
         super("GamblingRoom.txt", new GamblingTileset());
         playerStartPosition = getMapTile(2, 10).getLocation();
+        AudioManager.getInstance().playMusic("doubleTap.wav");
     }
 
     @Override

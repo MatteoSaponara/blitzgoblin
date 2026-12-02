@@ -13,6 +13,7 @@ import EnhancedMapTiles.EndLevelBox;
 import EnhancedMapTiles.SingleAmmo;
 import EnhancedMapTiles.TwelveAmmo;
 import Level.*;
+import NPCs.ArmoredSign;
 import Tilesets.CommonTileset;
 import Utils.Direction;
 import java.util.ArrayList;
@@ -331,6 +332,10 @@ public class level3 extends Map {
 
         //Walrus walrus = new Walrus(getMapTile(23, 14).getLocation().subtractY(13));
         //npcs.add(walrus);
+
+          ArmoredSign armoredsign = new ArmoredSign(getMapTile(18, 27).getLocation().subtractY(13));
+
+        npcs.add(armoredsign);
 
         return npcs;
     }

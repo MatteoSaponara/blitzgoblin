@@ -12,7 +12,9 @@ import Maps.level2;
 import Maps.level3;
 import Maps.level4;
 import Maps.level5;
+import Maps.level6;
 import Maps.level7;
+import Maps.level8;
 import Screens.CreditsScreen;
 import Screens.HowToPlayScreen;
 import Screens.LevelSelectScreen;
@@ -101,8 +103,23 @@ public class ScreenCoordinator extends Screen {
 			case LEVEL4:
 				currentLevel = 7;
 				break;
+			case LEVEL5:
+				currentLevel = 9;
+				break;
+			case LEVEL6:
+				currentLevel = 11;
+				break;
 			case LEVEL7:
 				currentLevel = 13;
+				break;
+			case LEVEL8:
+				currentLevel = 15;
+				break;
+			case GAMBLING_ROOM:
+				currentLevel = 0;
+				break;
+			case BOSS_ROOM:
+				currentLevel = 16;
 				break;
 			default:
 				currentLevel = 0;
@@ -127,15 +144,17 @@ public class ScreenCoordinator extends Screen {
 
 		switch (currentLevel) {
 			case 0:
+			case 2:
+			case 4:
+			case 6:
+			case 8:
+			case 10:
+			case 12:
+			case 14:
 				setGameState(GameState.GAMBLING_ROOM);
 				break;
 			case 1:
 				setGameState(GameState.LEVEL1);
-				break;
-			case 2:
-			case 4:
-			case 6:
-				setGameState(GameState.GAMBLING_ROOM);
 				break;
 			case 3:
 				setGameState(GameState.LEVEL2);
@@ -145,6 +164,21 @@ public class ScreenCoordinator extends Screen {
 				break;
 			case 7:
 				setGameState(GameState.LEVEL4);
+				break;
+			case 9:
+				setGameState(GameState.LEVEL5);
+				break;
+			case 11:
+				setGameState(GameState.LEVEL6);
+				break;
+			case 13:
+				setGameState(GameState.LEVEL7);
+				break;
+			case 15:
+				setGameState(GameState.LEVEL8);
+				break;
+			case 16:
+				setGameState(GameState.BOSS_ROOM);
 				break;
 			default:
 				currentLevel = 0;
@@ -195,9 +229,16 @@ public class ScreenCoordinator extends Screen {
 						break;
 					case LEVEL5:
 						currentScreen =new PlayLevelScreen(this, new level5());
+
 						break;
 					case LEVEL7:
 						currentScreen = new PlayLevelScreen(this, new level7());
+						break;
+					case LEVEL6:
+						currentScreen = new PlayLevelScreen(this, new level6());
+						break;
+					case LEVEL8:
+						currentScreen = new PlayLevelScreen(this, new level8());
 						break;
 					case GAMBLING_ROOM:
 						currentScreen = new PlayLevelScreen(this, new GamblingRoom());

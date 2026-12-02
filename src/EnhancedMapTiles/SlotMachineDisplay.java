@@ -8,13 +8,17 @@ import Level.Player;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.image.BufferedImage;
+import java.util.Collections;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class SlotMachineDisplay {
     private static final int COIN_FRAME_SIZE = 26;
     private static final int COIN_FRAME_HEIGHT = 30;
     private static final int SPIN_DURATION = Config.TARGET_FPS;
+    private static final int BOSS_SPIN_DURATION = Math.max(1, Config.TARGET_FPS / 2);
     private static final int RESULT_DISPLAY_DURATION = Config.TARGET_FPS * 2;
+    private static final int BOSS_RESULT_DISPLAY_DURATION = Config.TARGET_FPS * 3 / 2;
     private static final int FLICKER_INTERVAL = 3;
     private static final int COIN_FRAME_DURATION = 12;
     private static final int COIN_X = 31;
@@ -24,7 +28,7 @@ public final class SlotMachineDisplay {
     private static final int HEART_SIZE = 28;
     private static final int TEXT_X = 60;
     private static final int TEXT_Y = 53;
-    private static final int BOSS_PREVIEW_X = 46;
+    private static final int BOSS_PREVIEW_X = 40;
     private static final int BOSS_PREVIEW_Y = 87;
     private static final int BOSS_PREVIEW_WIDTH = 49;
     private static final int BOSS_PREVIEW_HEIGHT = 35;
@@ -43,19 +47,14 @@ public final class SlotMachineDisplay {
     private static final BufferedImage COIN_ICON =
 			ImageLoader.loadSubImage("hudcoin.png", 0, 0, 26, 30);
  
-
     private static final BufferedImage GOBLIN_ICON =
             ImageLoader.loadSubImage("enemygoblin.png", 0, 0, 48, 52);
+    private static final BufferedImage ARMORED_GOBLIN_ICON =
+            ImageLoader.loadSubImage("armoredgoblin.png", 0, 0, 48, 52);
     private static final BufferedImage GHOST_WALRUS_ICON =
             ImageLoader.loadSubImage("ghostWalrusNew.png", 0, 0, 50, 42);
     private static final BufferedImage COIN_MIMIC_ICON =
             ImageLoader.loadSubImage("fakecoin.png", 0, 0, 38, 43);
-    private static final Outcome[] SLOT_MACHINE_OUTCOMES = {
-            Outcome.NOTHING, Outcome.EXTRA_HEART, Outcome.SINGLE_DAMAGE,Outcome.TWELVE_DAMAGE, Outcome.CANNON_DAMAGE, Outcome.TEMPORARY_HEART, Outcome.COINS
-    };
-    private static final Outcome[] ENEMY_OUTCOMES = {
-            Outcome.GOBLIN, Outcome.GHOST_WALRUS, Outcome.ARMORED, Outcome.COIN_MIMIC
-    };
 
 
     public enum Outcome {
@@ -106,7 +105,7 @@ public final class SlotMachineDisplay {
 
         GOBLIN(GOBLIN_ICON, 33),
         GHOST_WALRUS(GHOST_WALRUS_ICON, 33),
-        ARMORED(GOBLIN_ICON, 24),
+        ARMORED(ARMORED_GOBLIN_ICON, 24),
         COIN_MIMIC(COIN_MIMIC_ICON, 10);
 
 
@@ -121,6 +120,23 @@ public final class SlotMachineDisplay {
         void award(Player player) {
         }
     }
+    private static final Outcome[] SLOT_MACHINE_OUTCOMES = {
+		Outcome.NOTHING,
+        Outcome.EXTRA_HEART,
+        Outcome.SINGLE_DAMAGE,
+        Outcome.TWELVE_DAMAGE,
+        Outcome.CANNON_DAMAGE,
+        Outcome.TEMPORARY_HEART,
+        Outcome.COINS
+	};
+
+	private static final Outcome[] ENEMY_OUTCOMES = {
+        Outcome.GOBLIN,
+        Outcome.GHOST_WALRUS,
+        Outcome.ARMORED,
+        Outcome.COIN_MIMIC
+	};
+
 
     private enum State {
         COST,
@@ -136,19 +152,26 @@ public final class SlotMachineDisplay {
     private Outcome selectedOutcome;
     private final Outcome[] outcomes;
     private final boolean showCost;
+    private final int spinDuration;
+    private final int resultDisplayDuration;
     private final int outcomeX;
     private final int outcomeY;
     private final int outcomeWidth;
     private final int outcomeHeight;
 
     public SlotMachineDisplay() {
-        this(SLOT_MACHINE_OUTCOMES, true, HEART_X, HEART_Y, HEART_SIZE, HEART_SIZE);
+        this(SLOT_MACHINE_OUTCOMES, true, SPIN_DURATION, RESULT_DISPLAY_DURATION,
+                HEART_X, HEART_Y, HEART_SIZE, HEART_SIZE);
     }
 
     private SlotMachineDisplay(Outcome[] outcomes, boolean showCost,
-                               int outcomeX, int outcomeY, int outcomeWidth, int outcomeHeight) {
+                               int spinDuration, int resultDisplayDuration,
+                               int outcomeX, int outcomeY,
+                               int outcomeWidth, int outcomeHeight) {
         this.outcomes = outcomes;
         this.showCost = showCost;
+        this.spinDuration = spinDuration;
+        this.resultDisplayDuration = resultDisplayDuration;
         this.outcomeX = outcomeX;
         this.outcomeY = outcomeY;
         this.outcomeWidth = outcomeWidth;
@@ -156,12 +179,17 @@ public final class SlotMachineDisplay {
     }
 
     public static SlotMachineDisplay forEnemyPreviews() {
-        return new SlotMachineDisplay(ENEMY_OUTCOMES, false,
+        return new SlotMachineDisplay(ENEMY_OUTCOMES, false, BOSS_SPIN_DURATION,
+                BOSS_RESULT_DISPLAY_DURATION,
                 BOSS_PREVIEW_X, BOSS_PREVIEW_Y, BOSS_PREVIEW_WIDTH, BOSS_PREVIEW_HEIGHT);
     }
 
     public void startSpin() {
-        beginSpin(chooseOutcome());
+        startSpinExcluding(Collections.emptySet());
+    }
+
+    public void startSpinExcluding(Set<Outcome> excludedOutcomes) {
+        beginSpin(chooseOutcome(excludedOutcomes));
     }
 
     public boolean canGamble() {
@@ -190,7 +218,7 @@ public final class SlotMachineDisplay {
 
     public Outcome update() {
         coinAnimationTicks++;
-        if (state == State.SPINNING && ++spinTicks >= SPIN_DURATION) {
+        if (state == State.SPINNING && ++spinTicks >= spinDuration) {
             state = State.RESULT;
             resultFramePending = true;
             return selectedOutcome;
@@ -199,7 +227,7 @@ public final class SlotMachineDisplay {
             if (resultFramePending) {
                 resultFramePending = false;
             }
-            if (++resultTicks >= RESULT_DISPLAY_DURATION) {
+            if (++resultTicks >= resultDisplayDuration) {
                 state = State.COST;
             }
         }
@@ -263,14 +291,22 @@ public final class SlotMachineDisplay {
         return Math.round(pixelGridCoordinate * Config.PIXEL_SCALE);
     }
 
-    private Outcome chooseOutcome() {
+    private Outcome chooseOutcome(Set<Outcome> excludedOutcomes) {
         int totalWeight = 0;
         for (Outcome outcome : outcomes) {
-            totalWeight += outcome.weight;
+            if (outcome != null && !excludedOutcomes.contains(outcome)) {
+                totalWeight += outcome.weight;
+            }
+        }
+        if (totalWeight <= 0) {
+            throw new IllegalStateException("No available slot machine outcome selected");
         }
 
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
         for (Outcome outcome : outcomes) {
+            if (outcome == null || excludedOutcomes.contains(outcome)) {
+                continue;
+            }
             if (roll < outcome.weight) {
                 return outcome;
             }

@@ -29,14 +29,16 @@ public class GhostWalrus extends Enemy implements IDamagable {
 
     public GhostWalrus(Point location, Direction facingDirection) {
         super(location.x, location.y,
-                new SpriteSheet(ImageLoader.load("ghostWalrusNew.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
+                new SpriteSheet(ImageLoader.load("ghostWalrusNew.png"), FRAME_WIDTH, FRAME_HEIGHT),
+                facingDirection == Direction.RIGHT ? "IDLE_RIGHT" : "IDLE_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
 
     public GhostWalrus(Point location, int numLayer, int gameplayLayer, Direction facingDirection) {
         super(location.x, location.y, numLayer, gameplayLayer,
-                new SpriteSheet(ImageLoader.load("ghostWalrusNew.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
+                new SpriteSheet(ImageLoader.load("ghostWalrusNew.png"), FRAME_WIDTH, FRAME_HEIGHT),
+                facingDirection == Direction.RIGHT ? "IDLE_RIGHT" : "IDLE_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
@@ -45,7 +47,7 @@ public class GhostWalrus extends Enemy implements IDamagable {
     public void initialize() {
         super.initialize();
         facingDirection = startFacingDirection;
-        currentAnimationName = "IDLE";
+        currentAnimationName = getIdleAnimationName();
     }
 
     @Override
@@ -62,6 +64,8 @@ public class GhostWalrus extends Enemy implements IDamagable {
                 facingDirection = Direction.LEFT;
             }
         }
+
+        currentAnimationName = getIdleAnimationName();
 
         if (chasing) {
             if (facingDirection == Direction.RIGHT) {
@@ -87,7 +91,15 @@ public class GhostWalrus extends Enemy implements IDamagable {
     @Override
     public HashMap<String, Frame[]> loadAnimations(SpriteSheet spriteSheet) {
         return new HashMap<String, Frame[]>() {{
-            put("IDLE", new Frame[] {
+            put("IDLE_RIGHT", new Frame[] {
+                    new FrameBuilder(spriteSheet.getImage().getSubimage(0, 0, FRAME_WIDTH, FRAME_HEIGHT), FRAME_DELAY)
+                            .withScale(1.4f)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getImage().getSubimage(FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT), FRAME_DELAY)
+                            .withScale(1.4f)
+                            .build()
+            });
+            put("IDLE_LEFT", new Frame[] {
                     new FrameBuilder(spriteSheet.getImage().getSubimage(0, 0, FRAME_WIDTH, FRAME_HEIGHT), FRAME_DELAY)
                             .withScale(1.4f)
                             .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
@@ -98,6 +110,10 @@ public class GhostWalrus extends Enemy implements IDamagable {
                             .build()
             });
         }};
+    }
+
+    private String getIdleAnimationName() {
+        return facingDirection == Direction.RIGHT ? "IDLE_RIGHT" : "IDLE_LEFT";
     }
 
     public int getHealth() {
