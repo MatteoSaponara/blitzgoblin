@@ -5,6 +5,7 @@ import Engine.ImageLoader;
 import Engine.Mouse;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
+import Interfaces.IBullet;
 import Interfaces.IDamagable;
 import Interfaces.IArmored;
 import Level.Enemy;
@@ -16,7 +17,7 @@ import Utils.Point;
 
 import java.util.HashMap;
 
-public class GunPOne extends Enemy {
+public class GunPOne extends Enemy implements IBullet {
     private float movementSpeed;
     private float distanceTraveled;
     private float maxDistance;

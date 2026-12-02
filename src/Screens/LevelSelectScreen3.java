@@ -24,7 +24,8 @@ public class LevelSelectScreen3 extends Screen {
     protected SpriteFont ReturnMenu;
     protected SpriteFont returnInstructionsLabel;
     protected Map background;
-    protected int keyPressTimer;
+    protected boolean downNavigationKeyLocked;
+    protected boolean upNavigationKeyLocked;
     protected int pointerLocationX, pointerLocationY;
     protected KeyLocker keyLocker = new KeyLocker();
 
@@ -60,7 +61,8 @@ public class LevelSelectScreen3 extends Screen {
 		BossRoom.setOutlineThickness(3);
         background = new TitleScreenMapNewVersion();
         background.setAdjustCamera(false);
-        keyPressTimer = 0;
+        downNavigationKeyLocked = false;
+        upNavigationKeyLocked = false;
         menuItemSelected = -1;
         keyLocker.lockKey(Key.SPACE);
     }
@@ -69,17 +71,21 @@ public class LevelSelectScreen3 extends Screen {
         // update background map (to play tile animations)
         background.update(null);
 
-        // if down or up is pressed, change menu item "hovered" over (blue square in front of text will move along with currentMenuItemHovered changing)
-        if (Keyboard.isKeyDown(Key.DOWN, Key.S) &&  keyPressTimer == 0) {
-            keyPressTimer = 14;
+        boolean downPressed = Keyboard.isKeyDown(Key.DOWN, Key.S);
+        boolean upPressed = Keyboard.isKeyDown(Key.UP, Key.W);
+        if (!downPressed) {
+            downNavigationKeyLocked = false;
+        }
+        if (!upPressed) {
+            upNavigationKeyLocked = false;
+        }
+
+        if (downPressed && !upPressed && !downNavigationKeyLocked) {
+            downNavigationKeyLocked = true;
             currentMenuItemHovered++;
-        } else if (Keyboard.isKeyDown(Key.UP, Key.W) &&  keyPressTimer == 0) {
-            keyPressTimer = 14;
+        } else if (upPressed && !downPressed && !upNavigationKeyLocked) {
+            upNavigationKeyLocked = true;
             currentMenuItemHovered--;
-        } else {
-            if (keyPressTimer > 0) {
-                keyPressTimer--;
-            }
         }
 
         // if down is pressed on last menu item or up is pressed on first menu item, "loop" the selection back around to the beginning/end

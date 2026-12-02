@@ -203,6 +203,12 @@ public abstract class Player extends GameObject
 
             updateFacingFromMouse();
 
+            if (!isNoclipEnabled)
+            {
+                // Recoil must be applied before velocity is integrated for this frame.
+                updateAttack();
+            }
+
             if (isNoclipEnabled)
             {
                 handleNoclipMovement();
@@ -235,7 +241,10 @@ public abstract class Player extends GameObject
 
             previousAirGroundState = airGroundState;
 
-            updateAttack();
+            if (isNoclipEnabled)
+            {
+                updateAttack();
+            }
 
             if (isNoclipEnabled)
             {

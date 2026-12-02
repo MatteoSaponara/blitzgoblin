@@ -2,6 +2,7 @@ package Level;
 
 import GameObject.GameObject;
 import GameObject.Rectangle;
+import Interfaces.IBullet;
 import Utils.Direction;
 import Utils.Point;
 
@@ -173,12 +174,18 @@ public class MapCollisionHandler {
                     // slopes have special collision logic that is handled elsewhere -- they are technically not considered "solid" by the game
                     return false;
                 case SPIKE_UP:
+                    if (gameObject instanceof IBullet) {
+                        return false;
+                    }
                     return gameObject.intersects(new Rectangle(
                         Math.round(mapTile.getX()+(mapTile.getWidth()/2) - mapTile.getWidth()/4),
                         Math.round(mapTile.getY()+(mapTile.getHeight()/2)), 
                         mapTile.getWidth()/2,
                         mapTile.getHeight()/2));
                 case SPIKE_DOWN:
+                    if (gameObject instanceof IBullet) {
+                        return false;
+                    }
                     return gameObject.intersects(new Rectangle(
                         Math.round(mapTile.getX()+(mapTile.getWidth()/2) - mapTile.getWidth()/4),
                         Math.round(mapTile.getY()), 
