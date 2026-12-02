@@ -348,7 +348,9 @@ public abstract class Player extends GameObject
     // add gravity to player, which is a downward force
     protected void applyGravity()
     {
-        moveAmountY += gravity + momentumY;
+        float effectiveGravity = touchingWater ? gravity * 0.35f : gravity;
+        float effectiveMomentum = touchingWater ? momentumY * 0.4f : momentumY;
+        moveAmountY += effectiveGravity + effectiveMomentum;
     }
 
     // based on player's current state, call appropriate player state handling method
@@ -396,7 +398,8 @@ public abstract class Player extends GameObject
     // velocity is moved by before drag shrinks it, so the cap is raised by 1/drag to make walkSpeed the real top speed
     protected float getMaxVelocityX()
     {
-        return drag > 0 ? walkSpeed / drag : walkSpeed;
+        float baseMax = drag > 0 ? walkSpeed / drag : walkSpeed;
+        return touchingWater ? baseMax * 0.55f : baseMax;
     }
 
     // player WALKING state logic
