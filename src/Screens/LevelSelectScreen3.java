@@ -6,7 +6,6 @@ import Game.ScreenCoordinator;
 import Level.Map;
 import Maps.TitleScreenMapNewVersion;
 import SpriteFont.SpriteFont;
-
 import java.awt.*;
 
 
@@ -132,9 +131,9 @@ public class LevelSelectScreen3 extends Screen {
 			} else if (menuItemSelected == 2) {
                 screenCoordinator.startNewGame(GameState.LEVEL7);
 			} else if (menuItemSelected == 3) {
-				screenCoordinator.startNewGame(GameState.LEVEL5);
+				screenCoordinator.startNewGame(GameState.LEVEL8);
 			} else if (menuItemSelected == 4) {
-				screenCoordinator.startNewGame(GameState.LEVEL6);
+				screenCoordinator.startNewGame(GameState.LEVEL9);
 			} else if (menuItemSelected == 5) {
 				screenCoordinator.startNewGame(GameState.GAMBLING_ROOM);
 			} else if (menuItemSelected == 6) {

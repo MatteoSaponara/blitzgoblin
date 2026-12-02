@@ -11,7 +11,9 @@ import Maps.level1;
 import Maps.level2;
 import Maps.level3;
 import Maps.level4;
+import Maps.level6;
 import Maps.level7;
+import Maps.level8;
 import Screens.CreditsScreen;
 import Screens.HowToPlayScreen;
 import Screens.LevelSelectScreen;
@@ -71,6 +73,12 @@ public class ScreenCoordinator extends Screen {
 				break;
 			case LEVEL7:
 				currentLevel = 13;
+				break;
+			case LEVEL6:
+				currentLevel = 11;
+				break;
+			case LEVEL8:
+				currentLevel = 15;
 				break;
 			default:
 				currentLevel = 0;
@@ -159,6 +167,12 @@ public class ScreenCoordinator extends Screen {
 						break;
 					case LEVEL7:
 						currentScreen = new PlayLevelScreen(this, new level7());
+						break;
+					case LEVEL6:
+						currentScreen = new PlayLevelScreen(this, new level6());
+						break;
+					case LEVEL8:
+						currentScreen = new PlayLevelScreen(this, new level8());
 						break;
 					case GAMBLING_ROOM:
 						currentScreen = new PlayLevelScreen(this, new GamblingRoom());
