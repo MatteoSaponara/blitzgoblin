@@ -14,9 +14,24 @@ import java.util.HashMap;
 public class DoorBlock extends EnhancedMapTile {
     private static final int PASSABLE_DARKNESS_ALPHA = 52;
     
+    public enum DoorState {
+		OPEN, CLOSED
+	}
+    
+    
     public DoorBlock(Point location) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("DoorWC2.png"), 35, 35), TileType.NOT_PASSABLE);
-    }
+		this(location, DoorState.CLOSED);
+		}
+		
+	public DoorBlock(Point location, DoorState startingState) {
+		super(location.x, location.y,
+		new SpriteSheet(ImageLoader.load("DoorWC2.png"), 35, 35),
+		startingState == DoorState.OPEN ? TileType.PASSABLE : TileType.NOT_PASSABLE);
+			
+		if (startingState == DoorState.OPEN) {
+			currentAnimationName = "OPEN";
+		}
+	}
 
     @Override
     public void update(Player player) {

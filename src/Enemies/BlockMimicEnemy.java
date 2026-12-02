@@ -26,7 +26,7 @@ public class BlockMimicEnemy extends Enemy implements IDamagable {
     private static final int FRAME_WIDTH = 43;
     private static final int FRAME_HEIGHT = 43;
     private static final int IDLE_ART_INSET = 4;
-    private static final int[] MIMIC_BOUNDS = {3, 3, 28, 28};
+    private static final int[] MIMIC_BOUNDS = {8, 8, 18, 18};
     private static final String COMMON_TEXTURE = "MimicBlockTest14.png";
     private float flySpeed = 6.66f;
     private float aggroRadius = 250;

@@ -11,6 +11,7 @@ import Maps.level1;
 import Maps.level2;
 import Maps.level3;
 import Maps.level4;
+import Maps.level5;
 import Maps.level7;
 import Screens.CreditsScreen;
 import Screens.HowToPlayScreen;
@@ -188,6 +189,9 @@ public class ScreenCoordinator extends Screen {
 
 					case LEVEL4:
 						currentScreen =new PlayLevelScreen(this, new level4());
+						break;
+					case LEVEL5:
+						currentScreen =new PlayLevelScreen(this, new level5());
 						break;
 					case LEVEL7:
 						currentScreen = new PlayLevelScreen(this, new level7());

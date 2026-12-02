@@ -223,12 +223,9 @@ public class level2 extends Map {
         leversList.add(lever2);
 
         Lever lever3 = new Lever(getMapTile(50, 17).getLocation());
-        DoorBlock doorBlock13 = new DoorBlock(getMapTile(54, 18).getLocation());
-        doorBlock13.setTileType(TileType.PASSABLE);
-        DoorBlock doorBlock14 = new DoorBlock(getMapTile(55, 18).getLocation());
-        doorBlock14.setTileType(TileType.PASSABLE);
-        DoorBlock doorBlock15 = new DoorBlock(getMapTile(56, 18).getLocation());
-        doorBlock15.setTileType(TileType.PASSABLE);
+        DoorBlock doorBlock13 = new DoorBlock(getMapTile(54, 18).getLocation(), DoorBlock.DoorState.OPEN);
+		DoorBlock doorBlock14 = new DoorBlock(getMapTile(55, 18).getLocation(), DoorBlock.DoorState.OPEN);
+		DoorBlock doorBlock15 = new DoorBlock(getMapTile(56, 18).getLocation(), DoorBlock.DoorState.OPEN);
         
         lever3.addDoorBlock(doorBlock13);
         lever3.addDoorBlock(doorBlock14);
