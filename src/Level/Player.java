@@ -17,6 +17,7 @@ import GameObject.PhysicsParticle;
 import GameObject.Rectangle;
 import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
+import Tilesets.HellTileset;
 import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
@@ -27,9 +28,13 @@ import java.util.concurrent.ThreadLocalRandom;
 public abstract class Player extends GameObject
 {
     public static final int DEFAULT_MAX_HEALTH = 3;
+    private static final int LAVA_DAMAGE = 6;
     private static final Color JUMP_DUST_COLOR = new Color(218, 207, 183, 235);
     private static final Color BLOOD_COLOR = new Color(190, 24, 42);
     private static final int DEATH_GIB_LIFETIME = 90;
+    private static final float WATER_MOVEMENT_MULTIPLIER = 0.7f;
+    private static final float WATER_JUMP_SPEED_MULTIPLIER = 0.8f;
+    private static final float WATER_JUMP_DEGRADE_MULTIPLIER = 0.63f;
     private static final String DEATH_GUN_GIB_IMAGE = "gibs/goblin/gibGun.png";
     private static final String[] DEATH_GIB_IMAGES = {
             "gibs/goblin/gibArm1.png",
@@ -57,6 +62,7 @@ public abstract class Player extends GameObject
     // variable jump height: releasing the jump key while rising caps the upward force at this value (0 = disabled)
     protected float jumpCutForce = 0;
     protected boolean jumpControlled = false; // true while a rise was started by the jump key (recoil boosts don't count)
+    private boolean waterJump;
 
     // holding the crouch key lets the player fall through jump-through platforms (plus a few ticks after release)
     private static final int PLATFORM_DROP_TICKS = 5;
@@ -261,6 +267,11 @@ public abstract class Player extends GameObject
                 lastAmountMovedY = super.moveYHandleCollision(moveAmountY);
             }
 
+            if (!isNoclipEnabled && airGroundState == AirGroundState.AIR && moveAmountY > 0)
+            {
+                increaseMomentum();
+            }
+
             updateWaterSplash();
 
             // Updates mouse aim angle and curser position coordinates.
@@ -301,6 +312,7 @@ public abstract class Player extends GameObject
             momentumY = 0;
             jumpForce = 0;
             jumpControlled = false;
+            waterJump = false;
             airGroundState = AirGroundState.AIR;
             previousAirGroundState = AirGroundState.AIR;
             landingDustPending = false;
@@ -400,13 +412,13 @@ public abstract class Player extends GameObject
     protected float getMaxVelocityX()
     {
         float baseMax = drag > 0 ? walkSpeed / drag : walkSpeed;
-        return touchingWater ? baseMax * 0.55f : baseMax;
+        return touchingWater ? baseMax * WATER_MOVEMENT_MULTIPLIER : baseMax;
     }
 
     // player WALKING state logic
     protected void playerWalking()
     {
-        float effectiveAcceleration = touchingWater ? acceleration * 0.55f : acceleration;
+        float effectiveAcceleration = touchingWater ? acceleration * WATER_MOVEMENT_MULTIPLIER : acceleration;
         // if walk left key is pressed, move player to the left
         if (Keyboard.isKeyDown(MOVE_LEFT_KEY))
         {
@@ -466,21 +478,30 @@ public abstract class Player extends GameObject
         jumpKeyLocked = true;
         playerState = PlayerState.JUMPING;
         AudioManager.getInstance().playSoundEffect("jump.wav");
+        waterJump = touchingWater;
 
         if (touchingWater)
         {
             jumpControlled = true;
-            jumpForce = jumpHeight * 0.7f;
+            jumpForce = jumpHeight * WATER_JUMP_SPEED_MULTIPLIER;
             momentumY = 0;
             velocityY = 0;
             landingDustPending = false;
         }
     }
 
+    private float getCurrentJumpDegrade()
+    {
+        // A slower rise needs a longer-lasting force to preserve the jump's height.
+        return waterJump
+                ? jumpDegrade * WATER_JUMP_DEGRADE_MULTIPLIER
+                : jumpDegrade;
+    }
+
     // player JUMPING state logic
     protected void playerJumping()
     {
-        float effectiveAcceleration = touchingWater ? acceleration * 0.55f : acceleration;
+        float effectiveAcceleration = touchingWater ? acceleration * WATER_MOVEMENT_MULTIPLIER : acceleration;
         // if last frame player was on ground and this frame player is still on ground, the jump needs to be setup
         if (previousAirGroundState == AirGroundState.GROUND && airGroundState == AirGroundState.GROUND)
         {
@@ -494,11 +515,12 @@ public abstract class Player extends GameObject
             fallApexY = getY();
             spawnJumpDust(false);
             jumpControlled = true;
-            jumpForce = jumpHeight;
+            waterJump = touchingWater;
+            jumpForce = jumpHeight * (waterJump ? WATER_JUMP_SPEED_MULTIPLIER : 1f);
             if (jumpForce > 0)
             {
                 moveAmountY -= jumpForce;
-                jumpForce -= jumpDegrade;
+                jumpForce -= getCurrentJumpDegrade();
                 if (jumpForce < 0)
                 {
                     jumpForce = 0;
@@ -525,7 +547,7 @@ public abstract class Player extends GameObject
                 if (jumpForce > 0)
                 {
                     moveAmountY -= jumpForce;
-                    jumpForce -= jumpDegrade;
+                    jumpForce -= getCurrentJumpDegrade();
                     if (jumpForce < 0)
                     {
                         jumpForce = 0;
@@ -552,11 +574,6 @@ public abstract class Player extends GameObject
                 }
             }
 
-            // if player is falling, increases momentum as player falls so it falls faster over time
-            if (moveAmountY > 0)
-            {
-                increaseMomentum();
-            }
         }
 
         // if player last frame was in air and this frame is now on ground, player enters STANDING state
@@ -625,10 +642,31 @@ public abstract class Player extends GameObject
             }
         }
 
-        if (currentlyTouchingWater != touchingWater)
+        if (currentlyTouchingWater && map.getTileset() instanceof HellTileset)
+        {
+            hurtPlayer(LAVA_DAMAGE);
+        }
+
+        if (currentlyTouchingWater && !touchingWater)
         {
             spawnWaterSplash();
-            touchingWater = currentlyTouchingWater;
+            landingDustPending = false;
+            if (moveAmountY > 0)
+            {
+                enterWaterWhileFalling();
+            }
+        }
+        touchingWater = currentlyTouchingWater;
+    }
+
+    private void enterWaterWhileFalling()
+    {
+        if (playerState == PlayerState.JUMPING)
+        {
+            playerState = PlayerState.STANDING;
+            jumpForce = 0;
+            jumpControlled = false;
+            waterJump = false;
         }
     }
 
@@ -968,6 +1006,9 @@ public abstract class Player extends GameObject
             if (lastAmountMovedY <= 0)
             {
                 this.currentAnimationName = facingDirection == Direction.RIGHT ? "JUMP_RIGHT" : "JUMP_LEFT";
+            } else if (touchingWater)
+            {
+                this.currentAnimationName = facingDirection == Direction.RIGHT ? "SWIM_STAND_RIGHT" : "SWIM_STAND_LEFT";
             } else
             {
                 this.currentAnimationName = facingDirection == Direction.RIGHT ? "FALL_RIGHT" : "FALL_LEFT";
@@ -995,10 +1036,13 @@ public abstract class Player extends GameObject
             {
                 if (previousAirGroundState == AirGroundState.AIR && landingDustPending)
                 {
-                    spawnJumpDust(true);
-                    float fallDistance = Math.max(0, getY() - fallApexY);
-                    float landingGainDb = -40 + Math.min(fallDistance / 160f, 1f) * 20f;
-                    AudioManager.getInstance().playSoundEffect("land.wav", landingGainDb);
+                    if (!touchingWater)
+                    {
+                        spawnJumpDust(true);
+                        float fallDistance = Math.max(0, getY() - fallApexY);
+                        float landingGainDb = -40 + Math.min(fallDistance / 160f, 1f) * 20f;
+                        AudioManager.getInstance().playSoundEffect("land.wav", landingGainDb);
+                    }
                     landingDustPending = false;
                 }
                 momentumY = 0;
@@ -1007,18 +1051,26 @@ public abstract class Player extends GameObject
                 recoilY = 0;
                 jumpForce = 0;
                 jumpControlled = false;
+                waterJump = false;
             } else
             {
-                if (previousAirGroundState == AirGroundState.GROUND && !landingDustPending)
+                if (!touchingWater && previousAirGroundState == AirGroundState.GROUND && !landingDustPending)
                 {
                     landingDustPending = true;
                     fallApexY = getY();
                 }
-                if (landingDustPending)
+                if (!touchingWater && landingDustPending)
                 {
                     fallApexY = Math.min(fallApexY, getY());
                 }
-                playerState = PlayerState.JUMPING;
+                if (touchingWater)
+                {
+                    landingDustPending = false;
+                    enterWaterWhileFalling();
+                } else
+                {
+                    playerState = PlayerState.JUMPING;
+                }
                 airGroundState = AirGroundState.AIR;
             }
         }
@@ -1033,6 +1085,7 @@ public abstract class Player extends GameObject
                 recoilY = 0;
                 momentumY = 0;
                 velocityY = 0;
+                waterJump = false;
             }
         }
     }
