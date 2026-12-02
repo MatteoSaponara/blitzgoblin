@@ -1022,6 +1022,8 @@ public abstract class Player extends GameObject
 
     public int getMaxHealth(){ return maxHealth; }
     
+    public void setInvincible(boolean invincible) { isInvincible = invincible; }
+
     public void addTemporaryHeart() {
 		temporaryHearts++;
 	}

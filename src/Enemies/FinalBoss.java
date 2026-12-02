@@ -1,6 +1,8 @@
 package Enemies;
 
 import Builders.FrameBuilder;
+import Engine.AudioManager;
+import Engine.Config;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
 import EnhancedMapTiles.SlotMachineDisplay;
@@ -9,13 +11,24 @@ import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
 import Level.Enemy;
+import Level.MapEntityStatus;
 import Level.Player;
 import Utils.Direction;
 import Utils.Point;
+import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class FinalBoss extends Enemy implements IDamagable {
+    public static final int MAX_HEALTH = 1000;
+    private static final int EXPLOSION_COLUMNS = 6;
+    private static final int EXPLOSION_FRAME_WIDTH = 72;
+    private static final int EXPLOSION_FRAME_HEIGHT = 106;
+    private static final int EXPLOSION_FRAME_COUNT = 18;
+    private static final int EXPLOSION_FRAME_DELAY = 3;
+    private static final int EXPLOSION_SPAWN_INTERVAL = 10;
     private static final int FRAME_WIDTH = 141;
     private static final int FRAME_HEIGHT = 206;
     private static final float SPRITE_SCALE = 1.4f;
@@ -25,7 +38,9 @@ public class FinalBoss extends Enemy implements IDamagable {
     private static final float FLOATING_GAP = 16f;
     private static final int IDLE_FRAME_DELAY = 10;
     private static final int TRANSITION_DELAY = 8;
-    private static final float LEFT_HAND_EXTRA_OFFSET = 12f;
+    private static final int HAND_SLIDE_DURATION = 30;
+    private static final float HAND_OVERLAP = 24f;
+    private static final float LEFT_HAND_EXTRA_OFFSET = 24f;
     private static final float SLOT_MACHINE_BOUNDS_X = 100;
     private static final float SLOT_MACHINE_BOUNDS_Y = 104;
     private static final int SLOT_MACHINE_BOUNDS_WIDTH = 34;
@@ -33,20 +48,28 @@ public class FinalBoss extends Enemy implements IDamagable {
 
     private int movementSpeed = 2;
     private Direction movementDirection;
-    private int health = 1000;
+    private int health = MAX_HEALTH;
     private float aggroRadius = 210f;
     private float changeDirectionChance = 0.1f;
     private float attackChance = 0.05f;
     protected FinalBossState finalBossState;
     private int transitionTimer;
+    private int handSlideTimer;
+    private int deathShakeFrame;
+    private int deathExplosionSpawnTimer;
+    private final BufferedImage[] deathExplosionFrames;
+    private final ArrayList<DeathExplosion> deathExplosions = new ArrayList<>();
+    private final ArrayList<Enemy> spawnedMinions = new ArrayList<>();
     private FinalBossHand[] hands = new FinalBossHand[2];
     private final SlotMachineDisplay spawnDisplay = SlotMachineDisplay.forEnemyPreviews();
+    private Player currentPlayer;
 
     public FinalBoss(Point location) {
         super(location.x, location.y,
                 new SpriteSheet(ImageLoader.load("slotboss.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
         startPositionY += getDisplayHeight() - getSlotMachineDisplayHeight();
         movementDirection = Direction.LEFT;
+        deathExplosionFrames = loadDeathExplosionFrames();
         initialize();
     }
 
@@ -58,11 +81,18 @@ public class FinalBoss extends Enemy implements IDamagable {
         movementSpeed = 2;
         movementDirection = Direction.LEFT;
         transitionTimer = 0;
+        handSlideTimer = 0;
+        deathShakeFrame = 0;
+        deathExplosionSpawnTimer = 0;
+        deathExplosions.clear();
+        spawnedMinions.clear();
+        currentPlayer = null;
         spawnDisplay.reset();
     }
 
     @Override
     public void update(Player player) {
+        currentPlayer = player;
         if (finalBossState == FinalBossState.DEAD) {
             return;
         }
@@ -78,18 +108,24 @@ public class FinalBoss extends Enemy implements IDamagable {
         if (finalBossState == FinalBossState.TRANSFORMING) {
             transitionTimer--;
             if (transitionTimer <= 0) {
-                finalBossState = FinalBossState.MOVING;
+                finalBossState = FinalBossState.HANDS_SLIDING;
                 currentAnimationName = getMovementAnimationName();
                 hands[0] = new FinalBossHand(new Point(getX(), getY()), ImageEffect.NONE);
                 hands[1] = new FinalBossHand(new Point(getX(), getY()), ImageEffect.FLIP_HORIZONTAL);
-                float handOverlap = 24f;
-                float handY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
-                hands[0].setLocation(
-                        getX() - hands[0].getWidth() + handOverlap - LEFT_HAND_EXTRA_OFFSET, handY);
-                hands[1].setLocation(getX() + getWidth() - handOverlap, handY);
+                float centerX = getX() + (getWidth() - hands[0].getWidth()) / 2f;
+                float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
+                hands[0].setLocation(centerX, centerY);
+                hands[1].setLocation(centerX, centerY);
+                handSlideTimer = HAND_SLIDE_DURATION;
                 getMap().addEnemy(hands[0]);
                 getMap().addEnemy(hands[1]);
             }
+            super.update(player);
+            return;
+        }
+
+        if (finalBossState == FinalBossState.HANDS_SLIDING) {
+            updateHandSlide();
             super.update(player);
             return;
         }
@@ -186,7 +222,11 @@ public class FinalBoss extends Enemy implements IDamagable {
 
     @Override
     public void draw(GraphicsHandler graphicsHandler) {
-        super.draw(graphicsHandler);
+        if (finalBossState == FinalBossState.DEAD) {
+            drawShakingBoss(graphicsHandler);
+        } else {
+            super.draw(graphicsHandler);
+        }
         if (!spawnDisplay.hasOutcomeDisplay()) {
             return;
         }
@@ -207,8 +247,80 @@ public class FinalBoss extends Enemy implements IDamagable {
         spawnDisplay.draw(graphicsHandler, screenX, screenY);
     }
 
+    private void drawShakingBoss(GraphicsHandler graphicsHandler) {
+        float originalX = getX();
+        float originalY = getY();
+        int shakePhase = deathShakeFrame++ % 4;
+        float offsetX = shakePhase % 2 == 0 ? -4f : 4f;
+        float offsetY = shakePhase < 2 ? -2f : 2f;
+        setLocation(originalX + offsetX, originalY + offsetY);
+        try {
+            super.draw(graphicsHandler);
+            drawDeathExplosions(graphicsHandler);
+        } finally {
+            setLocation(originalX, originalY);
+        }
+    }
+
+    private BufferedImage[] loadDeathExplosionFrames() {
+        BufferedImage sheet = ImageLoader.load("explosion.png", Color.BLACK);
+        BufferedImage[] frames = new BufferedImage[EXPLOSION_FRAME_COUNT];
+        for (int frame = 0; frame < frames.length; frame++) {
+            int column = frame % EXPLOSION_COLUMNS;
+            int row = frame / EXPLOSION_COLUMNS;
+            frames[frame] = sheet.getSubimage(
+                    column * EXPLOSION_FRAME_WIDTH,
+                    row * EXPLOSION_FRAME_HEIGHT,
+                    EXPLOSION_FRAME_WIDTH,
+                    EXPLOSION_FRAME_HEIGHT);
+        }
+        return frames;
+    }
+
+    private void drawDeathExplosions(GraphicsHandler graphicsHandler) {
+        if (deathExplosionSpawnTimer++ % EXPLOSION_SPAWN_INTERVAL == 0) {
+            spawnDeathExplosion();
+        }
+
+        int cameraPixelX = map == null ? 0 : GraphicsHandler.toPixelGrid(map.getCamera().getX());
+        int cameraPixelY = map == null ? 0 : GraphicsHandler.toPixelGrid(map.getCamera().getY());
+        for (int i = deathExplosions.size() - 1; i >= 0; i--) {
+            DeathExplosion explosion = deathExplosions.get(i);
+            int frame = explosion.age / EXPLOSION_FRAME_DELAY;
+            if (frame >= deathExplosionFrames.length) {
+                deathExplosions.remove(i);
+                continue;
+            }
+
+            int x = GraphicsHandler.toPixelGrid(explosion.x) - cameraPixelX;
+            int y = GraphicsHandler.toPixelGrid(explosion.y) - cameraPixelY;
+            graphicsHandler.drawPixelImage(
+                    deathExplosionFrames[frame], x, y,
+                    x + EXPLOSION_FRAME_WIDTH, y + EXPLOSION_FRAME_HEIGHT, ImageEffect.NONE);
+            explosion.age++;
+        }
+    }
+
+    private void spawnDeathExplosion() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        float maxX = Math.max(0, getWidth() - EXPLOSION_FRAME_WIDTH * Config.PIXEL_SCALE);
+        float maxY = Math.max(0, getHeight() - EXPLOSION_FRAME_HEIGHT * Config.PIXEL_SCALE);
+        float x = getX() + random.nextFloat() * maxX;
+        float y = getY() + random.nextFloat() * maxY;
+        deathExplosions.add(new DeathExplosion(x, y));
+        AudioManager.getInstance().playSoundEffect("explosion.wav");
+    }
+
     public int getHealth() {
         return health;
+    }
+
+    public int getMaxHealth() {
+        return MAX_HEALTH;
+    }
+
+    public boolean hasTransformed() {
+        return finalBossState != FinalBossState.IDLE;
     }
 
     public static int getDisplayHeight() {
@@ -234,14 +346,33 @@ public class FinalBoss extends Enemy implements IDamagable {
     }
 
     public void die() {
+        if (finalBossState == FinalBossState.DEAD) {
+            return;
+        }
         System.out.println("Final Boss has been defeated!");
+        if (currentPlayer != null) {
+            currentPlayer.setInvincible(true);
+        }
+        for (Enemy minion : spawnedMinions) {
+            minion.setMapEntityStatus(MapEntityStatus.REMOVED);
+        }
         for (FinalBossHand hand : hands) {
             if (hand != null) {
                 hand.die();
             }
         }
         finalBossState = FinalBossState.DEAD;
+        deathExplosionSpawnTimer = 0;
+        deathExplosions.clear();
         setCurrentAnimationName("DEAD");
+    }
+
+    public void removeSpawnedMinions() {
+        if (map != null) {
+            map.getEnemies().removeAll(spawnedMinions);
+            map.getActiveEnemies().removeAll(spawnedMinions);
+        }
+        spawnedMinions.clear();
     }
 
     private boolean inRange(Player player) {
@@ -306,24 +437,46 @@ public class FinalBoss extends Enemy implements IDamagable {
         transitionTimer = TRANSITION_DELAY;
     }
 
+    private void updateHandSlide() {
+        handSlideTimer--;
+        float progress = 1f - Math.max(0, handSlideTimer) / (float) HAND_SLIDE_DURATION;
+        float easedProgress = progress * progress * (3f - 2f * progress);
+        float centerX = getX() + (getWidth() - hands[0].getWidth()) / 2f;
+        float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
+        float targetY = centerY;
+        float leftTargetX = getX() - hands[0].getWidth() + HAND_OVERLAP - LEFT_HAND_EXTRA_OFFSET;
+        float rightTargetX = getX() + getWidth() - HAND_OVERLAP;
+
+        hands[0].setLocation(centerX + (leftTargetX - centerX) * easedProgress, targetY);
+        hands[1].setLocation(centerX + (rightTargetX - centerX) * easedProgress, targetY);
+        if (handSlideTimer <= 0) {
+            finalBossState = FinalBossState.MOVING;
+        }
+    }
+
     private void spawnMinion(SlotMachineDisplay.Outcome outcome) {
         Point spawnLocation = new Point(getX(), getY() + 275);
         switch (outcome) {
             case GOBLIN:
-                getMap().addEnemy(new GoblinEnemy(spawnLocation, Direction.LEFT));
+                addSpawnedMinion(new GoblinEnemy(spawnLocation, Direction.LEFT));
                 break;
             case GARGOYLE:
-                getMap().addEnemy(new GargoyleEnemy(spawnLocation, Direction.LEFT));
+                addSpawnedMinion(new GargoyleEnemy(spawnLocation, Direction.LEFT));
                 break;
             case ARMORED:
-                getMap().addEnemy(new ArmoredEnemy(spawnLocation, Direction.LEFT));
+                addSpawnedMinion(new ArmoredEnemy(spawnLocation, Direction.LEFT));
                 break;
             case COIN_MIMIC:
-                getMap().addEnemy(new CoinMimicEnemy(spawnLocation, Direction.LEFT));
+                addSpawnedMinion(new CoinMimicEnemy(spawnLocation, Direction.LEFT));
                 break;
             default:
                 throw new IllegalStateException("Unsupported boss roll outcome: " + outcome);
         }
+    }
+
+    private void addSpawnedMinion(Enemy minion) {
+        spawnedMinions.add(minion);
+        getMap().addEnemy(minion);
     }
 
     private String getMovementAnimationName() {
@@ -333,10 +486,22 @@ public class FinalBoss extends Enemy implements IDamagable {
     public enum FinalBossState {
         IDLE,
         TRANSFORMING,
+        HANDS_SLIDING,
         MOVING,
         SPAWN_ENTERING,
         SPAWNING,
         SPAWN_EXITING,
         DEAD
+    }
+
+    private static class DeathExplosion {
+        private final float x;
+        private final float y;
+        private int age;
+
+        private DeathExplosion(float x, float y) {
+            this.x = x;
+            this.y = y;
+        }
     }
 }

@@ -16,8 +16,8 @@ import Utils.Point;
 import java.util.HashMap;
 
 public class GoblinEnemy extends Enemy implements IDamagable{
-    private static final float GRAVITY = 0.5f;
-    private static final float TERMINAL_FALL_MOMENTUM = 7.5f;
+    private static final float GRAVITY = 0.8f;
+    private static final float TERMINAL_FALL_MOMENTUM = 10f;
     private float fallMomentumY;
     private float movementSpeed;
     private float walkSpeed = 2f;
