@@ -85,7 +85,9 @@ animations have a "left" and "right" counterpart, which are used based on the wa
 1. `FALL_RIGHT` and `FALL_LEFT` -- player falling
 1. `CROUCH_RIGHT` and `CROUCH_LEFT` -- player crouching
 1. `DEATH_RIGHT` and `DEATH_LEFT` -- player dying
-1. `SWIM_STAND_RIGHT` and `SWIM_STAND_LEFT` -- player is standing still in water
+1. `SWIM_STAND_RIGHT` and `SWIM_STAND_LEFT` -- idle swim pose while standing or sinking in water
+
+Water slows horizontal movement and falling. Once submerged, a descending player leaves the falling state and can sink slowly or jump upward; water jumps rise more slowly without reducing their peak height. In HellTileset levels, water is lava and deals 6 damage on contact, subject to the normal invincibility period.
 
 Looking at the `Cat` class's constructor is a good reference point for making an additional player.
 
