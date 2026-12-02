@@ -65,7 +65,7 @@ public class GunPOne extends Enemy {
 				
                 if (enemy instanceof IDamagable) {
                     if(!(enemy instanceof IArmored)) {
-                        ((IDamagable) enemy).takeDamage(5);
+                        ((IDamagable) enemy).takeDamage(player.getSingleAmmoDamage());
                         this.mapEntityStatus = MapEntityStatus.REMOVED;
                     }
                     if(player.hasShotgun() && !(enemy instanceof Turret || enemy instanceof Lever)){ //applying projectile force to enemy

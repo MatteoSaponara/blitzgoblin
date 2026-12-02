@@ -33,7 +33,7 @@ public class FinalBoss extends Enemy implements IDamagable {
 
     private int movementSpeed = 2;
     private Direction movementDirection;
-    private int health = 100;
+    private int health = 1000;
     private float aggroRadius = 210f;
     private float changeDirectionChance = 0.1f;
     private float attackChance = 0.05f;

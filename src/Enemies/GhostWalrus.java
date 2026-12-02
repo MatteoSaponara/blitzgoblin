@@ -22,7 +22,7 @@ public class GhostWalrus extends Enemy implements IDamagable {
     private Direction facingDirection;
     private float aggroRadius = 315f; // 35 x 35 pixels is the size of a tile, so 280 pixels is about 8 tiles away from the player
     private boolean chasing = false;
-    private int health = 3;
+    private int health = 30;
 
     public GhostWalrus(Point location, Direction facingDirection) {
         super(location.x, location.y, new SpriteSheet(ImageLoader.load("GhostWalrus.png"), 24, 24), "FLY_LEFT");

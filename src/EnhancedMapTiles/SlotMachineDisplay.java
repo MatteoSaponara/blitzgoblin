@@ -31,6 +31,17 @@ public final class SlotMachineDisplay {
     private static final BufferedImage[] COIN_FRAMES = loadCoinFrames();
     private static final BufferedImage HEART_ICON =
             ImageLoader.loadSubImage("heart.png", 0, 0, 30, 30);
+
+    private static final BufferedImage HEARTT_ICON =
+            ImageLoader.loadSubImage("heartG2.png", 0, 0, 30, 30);
+    private static final BufferedImage GPOne_ICON =
+            ImageLoader.loadSubImage("SingleAmmo.png", 0, 0, 12, 12);
+    private static final BufferedImage GPTW_ICON =
+            ImageLoader.loadSubImage("ammo12shot.png", 0, 0, 28, 24);
+    private static final BufferedImage GPC_ICON =
+            ImageLoader.loadSubImage("ammocannon.png", 0, 0, 28, 24);
+    private static final Outcome[] OUTCOMES = Outcome.values();
+
     private static final BufferedImage GOBLIN_ICON =
             ImageLoader.loadSubImage("enemygoblin.png", 0, 0, 48, 52);
     private static final BufferedImage GARGOYLE_ICON =
@@ -44,12 +55,31 @@ public final class SlotMachineDisplay {
             Outcome.GOBLIN, Outcome.GARGOYLE, Outcome.ARMORED, Outcome.COIN_MIMIC
     };
 
+
     public enum Outcome {
         NOTHING(null, 9) {
             @Override
             void award(Player player) {
             }
-        },
+		},
+		SINGLE_DAMAGE(GPOne_ICON, 2) {
+			@Override
+			void award(Player player) {
+			player.increaseSingleAmmoDamage(5);
+			}
+		},
+		TWELVE_DAMAGE(GPTW_ICON, 2) {
+			@Override
+			void award(Player player) {
+			player.increaseTwelveAmmoDamage(2);
+			}
+		},
+		CANNON_DAMAGE(GPC_ICON, 2) {
+			@Override
+			void award(Player player) {
+			player.increaseCannonAmmoDamage(5);
+			}
+		},
         EXTRA_HEART(HEART_ICON, 1) {
             @Override
             void award(Player player) {
@@ -57,10 +87,12 @@ public final class SlotMachineDisplay {
                 player.setPlayerHealth(player.getHealth() + 1);
             }
         },
+
         GOBLIN(GOBLIN_ICON, 33),
         GARGOYLE(GARGOYLE_ICON, 33),
         ARMORED(GOBLIN_ICON, 24),
         COIN_MIMIC(COIN_MIMIC_ICON, 10);
+
 
         private final BufferedImage icon;
         private final int weight;

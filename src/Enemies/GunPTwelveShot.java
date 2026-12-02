@@ -63,7 +63,7 @@ public class GunPTwelveShot extends Enemy {
                     && this.intersects(enemy)) {
                 if (enemy instanceof IDamagable) {
                     if(!(enemy instanceof IArmored)) {
-                        ((IDamagable) enemy).takeDamage(1);
+                        ((IDamagable) enemy).takeDamage(player.getTwelveAmmoDamage());
                         this.mapEntityStatus = MapEntityStatus.REMOVED;
                     }
                     if(player.hasShotgun() && !(enemy instanceof Turret || enemy instanceof Lever)){ //applying projectile force to enemy

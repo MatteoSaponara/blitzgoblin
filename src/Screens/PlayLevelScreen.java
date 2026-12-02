@@ -36,6 +36,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     protected Map map;
     protected Player player;
     protected BufferedImage[] heartFrames;
+    private BufferedImage [] temporaryHeartFrames;
     private BufferedImage[] coinFrames;
     private long heartAnimationTicks;
     private long coinAnimationTicks;
@@ -60,6 +61,12 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
             this.heartFrames[frame] = ImageLoader.loadSubImage(
                     "heart.png", frame * (HEART_FRAME_SIZE + 1), 0, HEART_FRAME_SIZE, HEART_FRAME_SIZE);
         }
+        this.temporaryHeartFrames = new BufferedImage[HEART_FRAME_COUNT];
+        for (int frame = 0; frame < HEART_FRAME_COUNT; frame++) {
+            this.temporaryHeartFrames[frame] = ImageLoader.loadSubImage(
+                    "heartG2.png", frame * (HEART_FRAME_SIZE + 1), 0, HEART_FRAME_SIZE, HEART_FRAME_SIZE);
+        }
+        
         this.coinFrames = new BufferedImage[COIN_FRAME_COUNT];
         for (int frame = 0; frame < COIN_FRAME_COUNT; frame++) {
             this.coinFrames[frame] = ImageLoader.loadSubImage(
@@ -71,6 +78,8 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         int maxHealth = Player.DEFAULT_MAX_HEALTH + screenCoordinator.getBonusHearts();
         player.setMaxHealth(maxHealth);
         player.setPlayerHealth(maxHealth);
+        player.setTemporaryHearts(screenCoordinator.getBonustemporaryHearts());
+   
         if (map instanceof GamblingRoom || map instanceof BossRoom) {
             player.pickupShotgun();
             player.unlockSingleAmmo();
@@ -107,7 +116,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
                     levelClearedScreen.update();
                     screenTimer--;
                     if (screenTimer <= 0) {
-                        screenCoordinator.advanceLevel(player.getCoins(), player.getMaxHealth());
+                        screenCoordinator.advanceLevel(player.getCoins(), player.getMaxHealth(), player.getTemporaryHearts());
 					}
 				}
                     
@@ -168,7 +177,11 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
                 for (int i = 0; i < player.getHealth(); i++) {
                     graphicsHandler.drawImage(heartFrames[getHeartAnimationFrame(i)], 10 + (i * 40), 10,
                             HEART_DISPLAY_SIZE, HEART_DISPLAY_SIZE);
-                }
+				}
+				for (int i = 0; i < player.getTemporaryHearts(); i++) {
+                    graphicsHandler.drawImage(temporaryHeartFrames[getHeartAnimationFrame(i)], 10 + (i * 40), 10,
+                            HEART_DISPLAY_SIZE, HEART_DISPLAY_SIZE);
+				}
 
                 graphicsHandler.drawImage(coinFrames[getCoinAnimationFrame()], 10, 56,
                         COIN_DISPLAY_WIDTH, COIN_DISPLAY_HEIGHT);
