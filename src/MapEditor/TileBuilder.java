@@ -24,6 +24,8 @@ public class TileBuilder extends JPanel {
     private boolean showEnhancedMapTiles;
     private boolean showEnemies;
     private boolean toggleEditEntitiesMode;
+    private boolean showGroupIDLabels = true;
+    private int selectedGroupID;
 
     public static MapTile[] getEntityMapTiles(){
         return entityMapTiles;
@@ -135,7 +137,12 @@ public class TileBuilder extends JPanel {
 
         if(toggleEditEntitiesMode) {
             for (MapTile tile : entityMapTiles) {
-                tile.draw(graphicsHandler);
+                if (tile != null) {
+                    tile.draw(graphicsHandler);
+                }
+            }
+            if (showGroupIDLabels) {
+                drawEntityGroupIDs();
             }
         }
 
@@ -151,6 +158,56 @@ public class TileBuilder extends JPanel {
         }
     }
 
+    private void drawEntityGroupIDs() {
+        int[] groupIDs = map.getEntityMapTileGroupIDs();
+        for (int i = 0; i < entityMapTiles.length; i++) {
+            MapTile tile = entityMapTiles[i];
+            int groupID = groupIDs[i];
+            if (tile == null || tile.getTileIndex() <= 0 || groupID < 0) {
+                continue;
+            }
+
+            int x = Math.round(tile.getX());
+            int y = Math.round(tile.getY());
+            int width = tile.getWidth();
+            int height = tile.getHeight();
+            Color color = getGroupIDColor(groupID);
+            Color translucentColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), 180);
+            graphicsHandler.drawFilledRectangleWithBorder(
+                    x, y, width, height, translucentColor, Color.WHITE, 1);
+
+            String label = Integer.toString(groupID);
+            int fontSize = Math.max(10, Math.min(24, Math.round(Math.min(width, height) * 0.6f)));
+            Font font = new Font(Font.SANS_SERIF, Font.BOLD, fontSize);
+            Graphics2D labelGraphics = (Graphics2D) graphicsHandler.getGraphics().create();
+            try {
+                FontMetrics metrics = labelGraphics.getFontMetrics(font);
+                while (metrics.stringWidth(label) > width - 4 && fontSize > 8) {
+                    font = new Font(Font.SANS_SERIF, Font.BOLD, --fontSize);
+                    metrics = labelGraphics.getFontMetrics(font);
+                }
+                int textX = x + (width - metrics.stringWidth(label)) / 2;
+                int textY = y + (height - metrics.getHeight()) / 2 + metrics.getAscent();
+
+                labelGraphics.setFont(font);
+                labelGraphics.setColor(Color.BLACK);
+                labelGraphics.drawString(label, textX - 1, textY);
+                labelGraphics.drawString(label, textX + 1, textY);
+                labelGraphics.drawString(label, textX, textY - 1);
+                labelGraphics.drawString(label, textX, textY + 1);
+                labelGraphics.setColor(Color.WHITE);
+                labelGraphics.drawString(label, textX, textY);
+            } finally {
+                labelGraphics.dispose();
+            }
+        }
+    }
+
+    private Color getGroupIDColor(int groupID) {
+        float hue = (0.62f + groupID * 0.381966f) % 1.0f;
+        return Color.getHSBColor(hue, 0.85f, 0.55f);
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -162,7 +219,7 @@ public class TileBuilder extends JPanel {
     public void tileSelected(Point selectedPoint) {
         
         int selectedTileIndex = getSelectedTileIndex(selectedPoint);
-        if(selectedPoint.x > map.getWidthPixels() || selectedPoint.y > map.getHeightPixels() ||
+        if(selectedTileIndex < 0 || selectedPoint.x > map.getWidthPixels() || selectedPoint.y > map.getHeightPixels() ||
         selectedPoint.x < 0 || selectedPoint.y < 0)
             {return;}
 
@@ -194,6 +251,11 @@ public class TileBuilder extends JPanel {
             MapTile oldMapTile = entityMapTiles[selectedTileIndex];
             MapTile newMapTile =  entityTileset.getTile(controlPanelHolder.getSelectedTileIndex()).build(oldMapTile.getX(), oldMapTile.getY());
             entityMapTiles[selectedTileIndex] = newMapTile;
+        }
+
+        if (toggleEditEntitiesMode) {
+            int entityTileID = entityMapTiles[selectedTileIndex].getTileIndex();
+            map.setEntityMapTileGroupID(selectedTileIndex, entityTileID > 0 ? selectedGroupID : -1);
         }
         
         repaint();
@@ -265,6 +327,22 @@ public class TileBuilder extends JPanel {
 
     public void setToggleEditEntitiesMode(boolean newMode) {
         this.toggleEditEntitiesMode = newMode;
+        repaint();
+    }
+
+    public int getSelectedGroupID() {
+        return selectedGroupID;
+    }
+
+    public void setSelectedGroupID(int groupID) {
+        if (groupID < 0) {
+            throw new IllegalArgumentException("Group ID must be non-negative");
+        }
+        selectedGroupID = groupID;
+    }
+
+    public void setShowGroupIDLabels(boolean showGroupIDLabels) {
+        this.showGroupIDLabels = showGroupIDLabels;
         repaint();
     }
 }

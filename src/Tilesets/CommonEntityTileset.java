@@ -58,6 +58,24 @@ public class CommonEntityTileset extends Tileset {
                 .withTileType(TileType.PASSABLE);
 
         mapTiles.add(turretSpawnTile);
+        // armored enemy spawn
+        Frame armoredEnemySpawnFrame = new FrameBuilder(getSubImage(0, 4))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder armoredEnemySpawnTile = new MapTileBuilder(armoredEnemySpawnFrame)
+                .withTileType(TileType.PASSABLE);
+
+        mapTiles.add(armoredEnemySpawnTile);
+        // coin mimic enemy spawn
+        Frame coinMimicSpawnFrame = new FrameBuilder(getSubImage(0, 5))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder coinMimicSpawnTile = new MapTileBuilder(coinMimicSpawnFrame)
+                .withTileType(TileType.PASSABLE);
+
+        mapTiles.add(coinMimicSpawnTile);
 
         // block mimic spawn
         Frame blockMimicSpawnFrame = new FrameBuilder(getSubImage(1, 0))
@@ -100,6 +118,25 @@ public class CommonEntityTileset extends Tileset {
                 .withTileType(TileType.PASSABLE);
 
         mapTiles.add(coinSpawnTile);
+        //  gargoyle spawn
+        Frame gargoyleSpawnFrame = new FrameBuilder(getSubImage(1, 4))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder gargoyleSpawnTile = new MapTileBuilder(gargoyleSpawnFrame)
+                .withTileType(TileType.PASSABLE);
+
+        mapTiles.add(gargoyleSpawnTile);
+        
+        // stalactite spawn
+        Frame stalactiteSpawnFrame = new FrameBuilder(getSubImage(1, 5))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder stalactiteSpawnTile = new MapTileBuilder(stalactiteSpawnFrame)
+                .withTileType(TileType.PASSABLE);
+
+        mapTiles.add(stalactiteSpawnTile);
 
         // end box spawn
         Frame endBoxSpawnFrame = new FrameBuilder(getSubImage(2, 0))
@@ -110,6 +147,35 @@ public class CommonEntityTileset extends Tileset {
                 .withTileType(TileType.PASSABLE);
 
         mapTiles.add(endBoxSpawnTile);
+        
+        // lever spawn
+        Frame leverSpawnFrame = new FrameBuilder(getSubImage(2, 1))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder leverSpawnTile = new MapTileBuilder(leverSpawnFrame)
+                .withTileType(TileType.PASSABLE);
+
+        mapTiles.add(leverSpawnTile);
+        
+        // door spawn
+        Frame doorSpawnFrame = new FrameBuilder(getSubImage(2, 2))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder doorSpawnTile = new MapTileBuilder(doorSpawnFrame)
+                .withTileType(TileType.PASSABLE);
+
+        mapTiles.add(doorSpawnTile);
+        // ghost walrus spawn
+        Frame ghostWalrusSpawnFrame = new FrameBuilder(getSubImage(2, 3))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder ghostWalrusSpawnTile = new MapTileBuilder(ghostWalrusSpawnFrame)
+                .withTileType(TileType.PASSABLE);
+
+        mapTiles.add(ghostWalrusSpawnTile);
 
         return mapTiles;
     }

@@ -1,5 +1,6 @@
 package Level;
 
+import Enemies.ArmoredEnemy;
 import Enemies.BlockMimicEnemy;
 import Enemies.BugEnemy;
 import Enemies.CoinMimicEnemy;
@@ -7,6 +8,9 @@ import Enemies.GargoyleEnemy;
 import Enemies.GoblinEnemy;
 import Enemies.HeroEnemy;
 import Enemies.Turret;
+import Enemies.Statlactite;
+import Enemies.GhostWalrus;
+import Enemies.Lever;
 import Engine.Config;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
@@ -14,6 +18,7 @@ import Engine.ScreenManager;
 import EnhancedMapTiles.CannonAmmo;
 import EnhancedMapTiles.Coin;
 import EnhancedMapTiles.EndLevelBox;
+import EnhancedMapTiles.DoorBlock;
 import EnhancedMapTiles.HorizontalMovingPlatform;
 import EnhancedMapTiles.SingleAmmo;
 import EnhancedMapTiles.TwelveAmmo;
@@ -31,6 +36,7 @@ import java.util.ArrayDeque;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Scanner;
 import javax.swing.text.Position;
 
@@ -51,6 +57,7 @@ public abstract class Map {
     // the tile map (map tiles that make up the entire map image)
     protected MapTile[][] mapTiles;
     protected MapTile[] entityMapTiles;
+    protected int[] entityMapTileGroupIDs;
 
     // width and height of the map in terms of the number of tiles width-wise and height-wise
     protected int width;
@@ -142,7 +149,9 @@ public abstract class Map {
         loadMapFile();
         recalculateTileDarkness();
 
+        ArrayList<Enemy> mapFileEnemies = new ArrayList<Enemy>(enemyQueue);
         this.enemies = loadEnemies();
+        this.enemies.addAll(mapFileEnemies);
         for (Enemy enemy: this.enemies) {
             enemy.setMap(this);
         }
@@ -191,6 +200,10 @@ public abstract class Map {
         // define array size for map tiles, which is width * height (this is a standard array, NOT a 2D array)
         this.mapTiles = new MapTile[this.height * this.width][numLayers];
         this.entityMapTiles = new MapTile[this.height * this.width];
+        this.entityMapTileGroupIDs = new int[this.height * this.width];
+        Arrays.fill(this.entityMapTileGroupIDs, -1);
+        HashMap<Integer, ArrayList<Lever>> leversByGroup = new HashMap<Integer, ArrayList<Lever>>();
+        HashMap<Integer, ArrayList<DoorBlock>> doorsByGroup = new HashMap<Integer, ArrayList<DoorBlock>>();
         fileInput.nextLine();
 
         // read in each tile index from the map file, use the defined tileset to get the associated MapTile to that tileset, and place it in the array
@@ -210,6 +223,14 @@ public abstract class Map {
                     hasEntities = true;
                     fileInput.next();
                     int testint = fileInput.nextInt();
+                    int groupID = -1;
+                    if (fileInput.hasNext(":")) {
+                        fileInput.next();
+                        groupID = fileInput.nextInt();
+                        if (groupID < 0) {
+                            throw new IllegalArgumentException("Entity group ID must be non-negative");
+                        }
+                    }
                     MapTile testd = new CommonEntityTileset()
                     .getTile(testint)
                     .build(xLocation, yLocation);
@@ -218,7 +239,9 @@ public abstract class Map {
                         //String.valueOf((testd.getX()/(Config.TILE_ART_SIZE*Config.TILE_SCALE)))+", "
                     //+ String.valueOf((testd.getY()/(Config.TILE_ART_SIZE*Config.TILE_SCALE)))+")");
 
-                        entityMapTiles[((i*width) + j) % (height*width)] = testd;
+                        int entityTileIndex = ((i*width) + j) % (height*width);
+                        entityMapTiles[entityTileIndex] = testd;
+                        entityMapTileGroupIDs[entityTileIndex] = groupID;
 
                         //instructions for spawning specific enemies/entities based on the map file info.
                         switch (testint) {
@@ -240,13 +263,23 @@ public abstract class Map {
                                 getCurrentGameplayLayer(),
                                 Direction.LEFT));
                                 break;
-                            case 4: // Block Mimic Enemy
+                            case 4: // Armored Enemy
+                                enemyQueue.add(new ArmoredEnemy(new Point(testd.getX(), testd.getY()),
+                                Direction.LEFT));
+                                break;
+                            case 5: // Coin mimic Enemy
+                                enemyQueue.add(new CoinMimicEnemy(new Point(testd.getX(), testd.getY()),
+                                getCurrentGameplayLayer(),
+                                getCurrentGameplayLayer(),
+                                Direction.LEFT));
+                                break;
+                            case 6: // Block Mimic Enemy
                                 enemyQueue.add(new BlockMimicEnemy(new Point(testd.getX(), testd.getY()),
                                 getCurrentGameplayLayer(),
                                 getCurrentGameplayLayer(),
                                 Direction.LEFT));
                                 break;
-                            case 5: // Horizontal moving platform
+                            case 7: // Horizontal moving platform
                             horizontalMovingPlatformStarts.add(new Point(testd.getX(), testd.getY()));
                                 if(!horizontalMovingPlatformEnds.isEmpty()) {
                                     this.enhancedMapTiles.add(new HorizontalMovingPlatform(ImageLoader.load("GreenPlatform.png"),
@@ -264,7 +297,7 @@ public abstract class Map {
                                     
                                 }
                                 break;
-                            case 6: // Horizontal moving platform end
+                            case 8: // Horizontal moving platform end
                                 horizontalMovingPlatformEnds.add(new Point(testd.getX(), testd.getY()));
                                 if(!horizontalMovingPlatformStarts.isEmpty()) {
                                     this.enhancedMapTiles.add(new HorizontalMovingPlatform(ImageLoader.load("GreenPlatform.png"),
@@ -281,12 +314,33 @@ public abstract class Map {
                                     currentPlatformIndex++;
                                 }
                                 break;
-                            case 7: // Coin 
+                            case 9: // Coin 
                                 this.enhancedMapTiles.add(new Coin(new Point(testd.getX(), testd.getY()),
                                 getCurrentGameplayLayer()));
                                 break;
-                            case 8: // EndBox 
+                            case 10: // Gargoyle Enemy
+                                enemyQueue.add(new GargoyleEnemy(new Point(testd.getX(), testd.getY()),
+                                Direction.LEFT));
+                                break;
+                            case 11: // Statlactite Enemy
+                                enemyQueue.add(new Statlactite(new Point(testd.getX(), testd.getY())));
+                                break;
+                            case 12: // EndBox
                                 this.enhancedMapTiles.add(new EndLevelBox(new Point(testd.getX(), testd.getY())));
+                                break;
+                            case 13: // Lever Tile
+                                Lever lever = new Lever(new Point(testd.getX(), testd.getY()));
+                                interpretEntityGroup(testint, groupID, lever, leversByGroup, doorsByGroup);
+                                enemyQueue.add(lever);
+                                break;
+                            case 14: // Door Tile
+                                DoorBlock doorBlock = new DoorBlock(new Point(testd.getX(), testd.getY()));
+                                interpretEntityGroup(testint, groupID, doorBlock, leversByGroup, doorsByGroup);
+                                this.enhancedMapTiles.add(doorBlock);
+                                break;
+                            case 15: // Ghost Walrus Enemy
+                                enemyQueue.add(new GhostWalrus(new Point(testd.getX(), testd.getY()),
+                                Direction.LEFT));
                                 break;
                             default:
                                 throw new AssertionError();
@@ -301,6 +355,44 @@ public abstract class Map {
         }
 
         fileInput.close();
+    }
+
+    private void interpretEntityGroup(int entityTileID, int groupID, MapEntity entity,
+            HashMap<Integer, ArrayList<Lever>> leversByGroup,
+            HashMap<Integer, ArrayList<DoorBlock>> doorsByGroup) {
+        if (groupID < 0) {
+            return;
+        }
+
+        if (entityTileID == 13 && entity instanceof Lever) {
+            Lever lever = (Lever) entity;
+            ArrayList<DoorBlock> doors = doorsByGroup.get(groupID);
+            if (doors != null) {
+                for (DoorBlock door : doors) {
+                    lever.addDoorBlock(door);
+                }
+            }
+            ArrayList<Lever> levers = leversByGroup.get(groupID);
+            if (levers == null) {
+                levers = new ArrayList<Lever>();
+                leversByGroup.put(groupID, levers);
+            }
+            levers.add(lever);
+        } else if (entityTileID == 14 && entity instanceof DoorBlock) {
+            DoorBlock door = (DoorBlock) entity;
+            ArrayList<Lever> levers = leversByGroup.get(groupID);
+            if (levers != null) {
+                for (Lever lever : levers) {
+                    lever.addDoorBlock(door);
+                }
+            }
+            ArrayList<DoorBlock> doors = doorsByGroup.get(groupID);
+            if (doors == null) {
+                doors = new ArrayList<DoorBlock>();
+                doorsByGroup.put(groupID, doors);
+            }
+            doors.add(door);
+        }
     }
 
     // creates an empty map file for this map if one does not exist
@@ -382,6 +474,14 @@ public abstract class Map {
         return mapTiles;
     }   
     public MapTile[] getEntityMapTiles() { return entityMapTiles; }
+    public int[] getEntityMapTileGroupIDs() { return entityMapTileGroupIDs; }
+
+    public void setEntityMapTileGroupID(int index, int groupID) {
+        if (index < 0 || index >= entityMapTileGroupIDs.length) {
+            throw new IndexOutOfBoundsException("Entity tile index out of bounds: " + index);
+        }
+        entityMapTileGroupIDs[index] = groupID;
+    }
 
     
 
