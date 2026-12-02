@@ -21,6 +21,9 @@ import Interfaces.IDamagable;
 // 
 // 
 public class HeroEnemy extends Enemy implements IDamagable {
+    private static final int SPRITE_FRAME_WIDTH = 91;
+    private static final int SPRITE_FRAME_HEIGHT = 85;
+
     private float gravity = .5f;
     private float movementSpeed = .5f;
     private Direction startFacingDirection;
@@ -34,12 +37,14 @@ public class HeroEnemy extends Enemy implements IDamagable {
     private int shakeTimer;
 
     public HeroEnemy(Point location, int numLayerIN, int gamePlayLayerIN, Direction facingDirection) {
-        super(location.x, location.y, numLayerIN, gamePlayLayerIN, new SpriteSheet(ImageLoader.load("hero.png"), 84, 80), "WALK_LEFT");
+        super(location.x, location.y, numLayerIN, gamePlayLayerIN,
+                new SpriteSheet(ImageLoader.load("hero.png"), SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT), "WALK_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
     public HeroEnemy(Point location, Direction facingDirection) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("hero.png"), 91, 85), "WALK_LEFT");
+        super(location.x, location.y,
+                new SpriteSheet(ImageLoader.load("hero.png"), SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT), "WALK_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }

@@ -1,14 +1,16 @@
 package MapEditor;
 
-import Engine.Config;
 import Level.Map;
+import Level.MapFileStorage;
 import Level.MapTile;
 import Utils.Colors;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.FileWriter;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import javax.swing.*;
 
@@ -123,8 +125,8 @@ public class EditorControlPanel extends JPanel implements EditorControlPanelInte
     public void writeSelectedMapToFile() {
         Map map = getSelectedMap();
         String fileName = getSelectedMap().getMapFileName();
-        try {
-            FileWriter fileWriter = new FileWriter(Config.MAP_FILES_PATH + fileName);
+        try (BufferedWriter fileWriter = Files.newBufferedWriter(
+                MapFileStorage.getWritablePath(fileName), StandardCharsets.UTF_8)) {
             fileWriter.write(map.getWidth() + " " + map.getHeight() + " " +map.getCurrentMapLayerNumber()+"\n");
             MapTile[][] mapTiles = map.getAllMapTiles();
             for(int layerNum = 0; layerNum < map.getCurrentMapLayerNumber(); layerNum++) {
@@ -148,8 +150,6 @@ public class EditorControlPanel extends JPanel implements EditorControlPanelInte
                 }
                 fileWriter.write("\n");            
             }
-            
-            fileWriter.close();
         } catch (IOException ex) {
             ex.printStackTrace();
             System.out.println("Unable to save map file! That's really not great!");

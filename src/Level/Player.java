@@ -1385,6 +1385,18 @@ public abstract class Player extends GameObject
     public void unlockCannonAmmo() {
         hasCannonAmmo = true;
     }
+
+    public boolean isSingleAmmoUnlocked() {
+        return hasSingleAmmo;
+    }
+
+    public boolean isTwelveAmmoUnlocked() {
+        return hasTwelveAmmo;
+    }
+
+    public boolean isCannonAmmoUnlocked() {
+        return hasCannonAmmo;
+    }
     
     public int getSingleAmmoDamage() {
 		return singleAmmoDamage;

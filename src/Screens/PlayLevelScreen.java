@@ -21,6 +21,7 @@ import Maps.level4;
 import Players.Cat;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.image.BufferedImage;
 
 
@@ -59,6 +60,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     private static final int END_PROMPT_Y = 580;
     private static final String END_PROMPT_TEXT = "Press Enter to finish";
     private static final Font END_PROMPT_FONT = new Font(Engine.Config.DEFAULT_FONT, Font.PLAIN, 24);
+    private static final Font AMMO_UNLOCK_FONT = new Font(Engine.Config.DEFAULT_FONT, Font.BOLD, 18);
 
     protected ScreenCoordinator screenCoordinator;
     protected Map map;
@@ -318,6 +320,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
                 graphicsHandler.drawString("Cannon", 90, 120,
                         new Font(Engine.Config.DEFAULT_FONT, Font.PLAIN, 20), Color.BLUE);
             }
+            drawAmmoUnlockIndicators(graphicsHandler);
         }
 
         if (GamePanel.isHitboxesEnabled()) {
@@ -338,6 +341,26 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         graphicsHandler.drawString(Integer.toString(player.getCoins()), 52, 83,
                 new Font(Engine.Config.DEFAULT_FONT, Font.PLAIN, 32), Color.WHITE);
         drawBossHealthBar(graphicsHandler);
+    }
+
+    private void drawAmmoUnlockIndicators(GraphicsHandler graphicsHandler) {
+        FontMetrics fontMetrics = graphicsHandler.getGraphics().getFontMetrics(AMMO_UNLOCK_FONT);
+        int y = 145;
+        if (player.isSingleAmmoUnlocked()) {
+            String number = "1";
+            graphicsHandler.drawString(number, 36 - fontMetrics.stringWidth(number) / 2, y,
+                    AMMO_UNLOCK_FONT, Color.RED);
+        }
+        if (player.isTwelveAmmoUnlocked()) {
+            String number = "2";
+            graphicsHandler.drawString(number, 55 - fontMetrics.stringWidth(number) / 2, y,
+                    AMMO_UNLOCK_FONT, Color.GREEN);
+        }
+        if (player.isCannonAmmoUnlocked()) {
+            String number = "3";
+            graphicsHandler.drawString(number, 73 - fontMetrics.stringWidth(number) / 2, y,
+                    AMMO_UNLOCK_FONT, Color.BLUE);
+        }
     }
 
     private void drawEndScreen(GraphicsHandler graphicsHandler) {
@@ -417,6 +440,10 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     public void resetLevel() {
 		map.reset();
         initialize();
+    }
+
+    public void goBackToMenu() {
+        screenCoordinator.setGameState(GameState.MENU);
     }
 
     // This enum represents the different states this screen can be in

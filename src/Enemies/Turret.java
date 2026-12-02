@@ -160,9 +160,6 @@ public class Turret extends Enemy implements IDamagable{
     }
     
     public void takeDamage(int damage) {
-        if (damage > 0) {
-            playHurtSound();
-        }
         health -= damage;
         if (health < 1) {
             die();

@@ -1,3 +1,4 @@
+# Sound effect inventory; gain and pitch settings are optional.
 shotgun.wav gain=-11 pitchMin=-1 pitchMax=1
 land.wav pitchMin=-1 pitchMax=1
 jump.wav gain=-9 pitchMin=-1 pitchMax=1
@@ -5,3 +6,11 @@ shotgunpump.wav gain=-12 pitchMin=-1 pitchMax=1
 bustflesh1.wav gain=-15 pitchMin=-1 pitchMax=2
 bustflesh2.wav gain=-15 pitchMin=-1 pitchMax=2
 explosion.wav gain=-12 pitchMin=-1 pitchMax=2
+chime1.wav
+chime2.wav
+chime3.wav
+hurt1.wav
+hurt2.wav
+hurt3.wav
+lever.wav
+wega-jumpscare.wav

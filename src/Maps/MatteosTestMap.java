@@ -29,7 +29,11 @@ public class MatteosTestMap extends Map{
         //BugEnemy bugEnemy = new BugEnemy(getMapTile(16, 10).getLocation().subtractY(25), Direction.LEFT);
         //enemies.add(bugEnemy);
 
-        GoblinEnemy goblinEnemy = new GoblinEnemy(getMapTile(16, 10).getLocation().subtractY(25), this.getCurrentGameplayLayer(), Direction.LEFT);
+        GoblinEnemy goblinEnemy = new GoblinEnemy(
+                getMapTile(16, 10).getLocation().subtractY(25),
+                this.getCurrentGameplayLayer(),
+                this.getCurrentGameplayLayer(),
+                Direction.LEFT);
         enemies.add(goblinEnemy);
 
         //DinosaurEnemy dinosaurEnemy = new DinosaurEnemy(getMapTile(19, 1).getLocation().addY(2), getMapTile(22, 1).getLocation().addY(2), Direction.RIGHT);

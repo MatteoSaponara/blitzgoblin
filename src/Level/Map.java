@@ -7,7 +7,6 @@ import Enemies.GhostWalrus;
 import Enemies.GoblinEnemy;
 import Enemies.HeroEnemy;
 import Enemies.Turret;
-import Engine.Config;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
 import Engine.ScreenManager;
@@ -23,10 +22,10 @@ import Tilesets.CommonEntityTileset;
 import Utils.Direction;
 import Utils.Point;
 import java.awt.Color;
-import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
@@ -167,21 +166,19 @@ public abstract class Map {
     private void loadMapFile() {
         Scanner fileInput;
         try {
-            // open map file that is located in the MAP_FILES_PATH directory
-            fileInput = new Scanner(new File(Config.MAP_FILES_PATH + this.mapFileName));
+            fileInput = new Scanner(MapFileStorage.open(this.mapFileName), StandardCharsets.UTF_8.name());
         } catch(FileNotFoundException ex) {
-            // if map file does not exist, create a new one for this map (the map editor uses this)
-            System.out.println("Map file " + Config.MAP_FILES_PATH + this.mapFileName + " not found! Creating empty map file...");
-
+            System.out.println("Map file " + this.mapFileName + " not found! Creating an empty editable map file...");
             try {
                 createEmptyMapFile();
-                fileInput = new Scanner(new File(Config.MAP_FILES_PATH + this.mapFileName));
-            } catch(IOException ex2) {
-                ex2.printStackTrace();
-                System.out.println("Failed to create an empty map file!");
-                throw new RuntimeException();
+                fileInput = new Scanner(MapFileStorage.open(this.mapFileName), StandardCharsets.UTF_8.name());
+            } catch(IOException createError) {
+                throw new IllegalStateException("Unable to create an empty map file: " + this.mapFileName,
+                        createError);
             }
-        }   
+        } catch(IOException ex) {
+            throw new IllegalStateException("Unable to read map file: " + this.mapFileName, ex);
+        }
 
         // read in map width and height from the first line of map file
         this.width = fileInput.nextInt();
@@ -306,10 +303,9 @@ public abstract class Map {
     // creates an empty map file for this map if one does not exist
     // defaults the map dimensions to 0x0
     private void createEmptyMapFile() throws IOException {
-        FileWriter fileWriter = null;
-        fileWriter = new FileWriter(Config.MAP_FILES_PATH + this.mapFileName);
-        fileWriter.write("0 0\n");
-        fileWriter.close();
+        Files.write(
+                MapFileStorage.getWritablePath(this.mapFileName),
+                "0 0 1\n".getBytes(StandardCharsets.UTF_8));
     }
 
     // gets player start position based on player start tile (basically the start tile's position on the map)

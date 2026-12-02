@@ -7,11 +7,13 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
-import java.io.ByteArrayOutputStream;
+import java.io.BufferedInputStream;
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,9 +22,9 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class AudioManager {
     private static final AudioManager INSTANCE = new AudioManager();
-    private static final String AUDIO_PATH = Config.RESOURCES_PATH + "Audio" + File.separator;
-    private static final String SOUND_EFFECT_PATH = AUDIO_PATH + "sfx" + File.separator;
-    private static final String MUSIC_PATH = AUDIO_PATH + "music" + File.separator;
+    private static final String AUDIO_PATH = Config.RESOURCES_PATH + "Audio/";
+    private static final String SOUND_EFFECT_PATH = AUDIO_PATH + "sfx/";
+    private static final String MUSIC_PATH = AUDIO_PATH + "music/";
     private static final float SOUND_EFFECT_GAIN_DB = -8.0f;
     private static final int INITIAL_SOUND_EFFECT_VOICES = 2;
     private static final int PITCH_VARIANT_COUNT = 5;
@@ -41,17 +43,10 @@ public final class AudioManager {
     }
 
     public synchronized void initializeSoundEffects() {
-        File soundEffectDirectory = new File(SOUND_EFFECT_PATH);
-        File[] soundEffectFiles = soundEffectDirectory.listFiles(
-                (directory, name) -> name.toLowerCase(java.util.Locale.ROOT).endsWith(".wav"));
-        if (soundEffectFiles == null) {
-            throw new IllegalStateException("Unable to list sound effects in: " + soundEffectDirectory);
-        }
-
-        Map<String, SoundEffectSettings> settings = loadSoundEffectSettings(soundEffectDirectory);
-        for (File soundEffectFile : soundEffectFiles) {
-            String fileName = soundEffectFile.getName();
-            SoundEffectSettings effectSettings = settings.remove(fileName);
+        Map<String, SoundEffectSettings> settings = loadSoundEffectSettings();
+        for (Map.Entry<String, SoundEffectSettings> entry : settings.entrySet()) {
+            String fileName = entry.getKey();
+            SoundEffectSettings effectSettings = entry.getValue();
             if (effectSettings != null) {
                 if (effectSettings.gainDb != null) {
                     setSoundEffectGain(fileName, effectSettings.gainDb);
@@ -64,9 +59,6 @@ public final class AudioManager {
                 }
             }
             preloadSoundEffect(fileName);
-        }
-        if (!settings.isEmpty()) {
-            throw new IllegalStateException("Sound effect settings reference missing WAV files: " + settings.keySet());
         }
     }
 
@@ -194,13 +186,12 @@ public final class AudioManager {
         soundEffects.clear();
     }
 
-    private Map<String, SoundEffectSettings> loadSoundEffectSettings(File soundEffectDirectory) {
-        File settingsFile = new File(soundEffectDirectory, "effects.txt");
+    private Map<String, SoundEffectSettings> loadSoundEffectSettings() {
+        String settingsPath = SOUND_EFFECT_PATH + "effects.txt";
         Map<String, SoundEffectSettings> settings = new HashMap<>();
-        if (!settingsFile.isFile()) {
-            return settings;
-        }
-        try (BufferedReader reader = new BufferedReader(new FileReader(settingsFile))) {
+        try (InputStream settingsStream = ResourceLoader.open(settingsPath);
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(settingsStream, StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
@@ -209,69 +200,69 @@ public final class AudioManager {
                 if (trimmedLine.isEmpty() || trimmedLine.startsWith("#")) {
                     continue;
                 }
-                parseSoundEffectSettingLine(settings, trimmedLine, settingsFile, lineNumber);
+                parseSoundEffectSettingLine(settings, trimmedLine, settingsPath, lineNumber);
             }
             return settings;
         } catch (IOException e) {
-            throw new IllegalStateException("Unable to load sound effect settings: " + settingsFile, e);
+            throw new IllegalStateException("Unable to load sound effect settings: " + settingsPath, e);
         }
     }
 
     private void parseSoundEffectSettingLine(
-            Map<String, SoundEffectSettings> settings, String line, File settingsFile, int lineNumber) {
+            Map<String, SoundEffectSettings> settings, String line, String settingsPath, int lineNumber) {
         String[] tokens = line.split("\\s+");
-        if (tokens[0].contains(File.separator) || tokens[0].contains("/")
+        if (tokens[0].contains("/") || tokens[0].contains("\\")
                 || !tokens[0].toLowerCase(java.util.Locale.ROOT).endsWith(".wav")) {
             throw new IllegalStateException(
-                    "Expected a WAV filename followed by settings at " + settingsFile + ":" + lineNumber);
+                    "Expected a WAV filename followed by settings at " + settingsPath + ":" + lineNumber);
         }
         SoundEffectSettings effectSettings = new SoundEffectSettings();
         for (int i = 1; i < tokens.length; i++) {
             String[] setting = tokens[i].split("=", 2);
             if (setting.length != 2 || setting[1].isEmpty()) {
                 throw new IllegalStateException(
-                        "Expected key=value setting at " + settingsFile + ":" + lineNumber);
+                        "Expected key=value setting at " + settingsPath + ":" + lineNumber);
             }
             float value;
             try {
                 value = Float.parseFloat(setting[1]);
             } catch (NumberFormatException e) {
                 throw new IllegalStateException(
-                        "Invalid number at " + settingsFile + ":" + lineNumber + ": " + setting[1], e);
+                        "Invalid number at " + settingsPath + ":" + lineNumber + ": " + setting[1], e);
             }
             switch (setting[0]) {
                 case "gain":
                     if (effectSettings.gainDb != null) {
-                        throw duplicateSetting(settingsFile, lineNumber, setting[0]);
+                        throw duplicateSetting(settingsPath, lineNumber, setting[0]);
                     }
                     effectSettings.gainDb = value;
                     break;
                 case "pitchMin":
                     if (effectSettings.pitchMin != null) {
-                        throw duplicateSetting(settingsFile, lineNumber, setting[0]);
+                        throw duplicateSetting(settingsPath, lineNumber, setting[0]);
                     }
                     effectSettings.pitchMin = value;
                     break;
                 case "pitchMax":
                     if (effectSettings.pitchMax != null) {
-                        throw duplicateSetting(settingsFile, lineNumber, setting[0]);
+                        throw duplicateSetting(settingsPath, lineNumber, setting[0]);
                     }
                     effectSettings.pitchMax = value;
                     break;
                 default:
                     throw new IllegalStateException(
-                            "Unknown setting at " + settingsFile + ":" + lineNumber + ": " + setting[0]);
+                            "Unknown setting at " + settingsPath + ":" + lineNumber + ": " + setting[0]);
             }
         }
         if (settings.put(tokens[0], effectSettings) != null) {
             throw new IllegalStateException(
-                    "Duplicate sound effect settings at " + settingsFile + ":" + lineNumber + ": " + tokens[0]);
+                    "Duplicate sound effect settings at " + settingsPath + ":" + lineNumber + ": " + tokens[0]);
         }
     }
 
-    private IllegalStateException duplicateSetting(File settingsFile, int lineNumber, String settingName) {
+    private IllegalStateException duplicateSetting(String settingsPath, int lineNumber, String settingName) {
         return new IllegalStateException(
-                "Duplicate setting at " + settingsFile + ":" + lineNumber + ": " + settingName);
+                "Duplicate setting at " + settingsPath + ":" + lineNumber + ": " + settingName);
     }
 
     private void validateGain(float gainDb) {
@@ -301,10 +292,11 @@ public final class AudioManager {
             throw new IllegalArgumentException("Audio file name must not be empty.");
         }
 
-        File audioFile = new File(audioPath, fileName);
+        String resourcePath = audioPath + fileName;
         Clip clip = null;
         try {
-            try (AudioInputStream sourceStream = AudioSystem.getAudioInputStream(audioFile)) {
+            try (BufferedInputStream bufferedStream = new BufferedInputStream(ResourceLoader.open(resourcePath));
+                    AudioInputStream sourceStream = AudioSystem.getAudioInputStream(bufferedStream)) {
                 AudioFormat sourceFormat = sourceStream.getFormat();
                 int channels = sourceFormat.getChannels();
                 float sampleRate = sourceFormat.getSampleRate();
@@ -341,7 +333,7 @@ public final class AudioManager {
             if (clip != null) {
                 clip.close();
             }
-            throw new IllegalStateException("Unable to load audio file: " + audioFile, e);
+            throw new IllegalStateException("Unable to load audio file: " + resourcePath, e);
         }
     }
 

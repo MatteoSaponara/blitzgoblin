@@ -5,8 +5,8 @@ import Utils.ImageUtils;
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,7 +28,13 @@ public class ImageLoader {
         }
 
         try {
-            BufferedImage initialImage = ImageIO.read(new File(Config.RESOURCES_PATH + imageFileName));
+            BufferedImage initialImage;
+            try (InputStream imageStream = ResourceLoader.open(Config.RESOURCES_PATH + imageFileName)) {
+                initialImage = ImageIO.read(imageStream);
+            }
+            if (initialImage == null) {
+                throw new IOException("Unsupported image format: " + imageFileName);
+            }
             BufferedImage image = ImageUtils.transformColorToTransparency(initialImage, transparentColor);
             if (imagesByColor == null) {
                 imagesByColor = new HashMap<>();
@@ -37,8 +43,7 @@ public class ImageLoader {
             imagesByColor.put(transparentColorRGB, image);
             return image;
         } catch (IOException e) {
-            System.out.println("Unable to find file " + Config.RESOURCES_PATH + imageFileName);
-            throw new RuntimeException(e);
+            throw new IllegalStateException("Unable to load image: " + Config.RESOURCES_PATH + imageFileName, e);
         }
     }
 
