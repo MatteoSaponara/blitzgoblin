@@ -17,6 +17,7 @@ public class BossRoom extends Map {
     public BossRoom() {
         super("BossRoom.txt", new GamblingTileset());
         playerStartPosition = getMapTile(2, 10).getLocation();
+        AudioManager.getInstance().stopMusic();
         AudioManager.getInstance().playMusic("doubleTap.wav");
     }
 

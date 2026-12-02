@@ -31,6 +31,7 @@ public class level4 extends Map {
     public level4() {
         super("level4.txt", new DungeonTileset());
         this.playerStartPosition = getMapTile(2, 26).getLocation();
+        AudioManager.getInstance().stopMusic();
         AudioManager.getInstance().playMusic("Dungeon Theme 1.wav");
     }
 

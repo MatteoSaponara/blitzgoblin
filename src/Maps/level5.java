@@ -6,7 +6,6 @@ import Enemies.HeroEnemy;
 import Enemies.Turret;
 import Enemies.CoinMimicEnemy;
 import Enemies.BlockMimicEnemy;
-import Enemies.GargoyleEnemy;
 import Enemies.GhostWalrus;
 import Enemies.ArmoredEnemy;
 import Enemies.Statlactite;
@@ -35,7 +34,7 @@ public class level5 extends Map {
     public level5() {
         super("level5.txt", new DungeonTileset());
         this.playerStartPosition = getMapTile(2, 6).getLocation();
-        AudioManager.getInstance().playMusic("8BitCave.wav");
+        AudioManager.getInstance().playMusic("Dungeon Theme 1.wav");
 
         //this.playerStartPosition = getMapTile(40, 24).getLocation(); //test spawn
     }

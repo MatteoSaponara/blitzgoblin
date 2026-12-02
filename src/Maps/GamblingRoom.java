@@ -14,6 +14,7 @@ import EnhancedMapTiles.InvisWall;
 public class GamblingRoom extends Map {
 
     public GamblingRoom() {
+		AudioManager.getInstance().stopMusic();
         super("GamblingRoom.txt", new GamblingTileset());
         playerStartPosition = getMapTile(2, 10).getLocation();
         AudioManager.getInstance().playMusic("doubleTap.wav");
@@ -69,8 +70,8 @@ public class GamblingRoom extends Map {
 		enhancedMapTiles.add(invisWall18);
 		InvisWall invisWall19 = new InvisWall(getMapTile(16, 3).getLocation());
 		enhancedMapTiles.add(invisWall19);
-		InvisWall invisWall20 = new InvisWall(getMapTile(16, 10).getLocation());
-		enhancedMapTiles.add(invisWall20);
+		//InvisWall invisWall20 = new InvisWall(getMapTile(16, 10).getLocation());
+		//enhancedMapTiles.add(invisWall20);
         return enhancedMapTiles;
       
     }

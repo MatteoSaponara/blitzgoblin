@@ -7,9 +7,12 @@ import Level.EnhancedMapTile;
 import Tilesets.HellTileset;
 import java.awt.Color;
 import java.util.ArrayList;
+import Engine.AudioManager;
+
 
 public class level7 extends ThemedLevelMap {
     public level7() {
+		AudioManager.getInstance().stopMusic();
         super("level7.txt", new HellTileset(), "vantasm.wav");
         mapBackgroundColor = new Color(25, 0, 0);
     }
