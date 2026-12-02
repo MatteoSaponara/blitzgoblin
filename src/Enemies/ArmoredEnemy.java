@@ -149,6 +149,7 @@ public class ArmoredEnemy extends Enemy implements IDamagable, IArmored {
     public void takeDamage(int damage) {
         if (damage > 0) {
             startDamageFlash();
+            playHurtSound();
         }
         health -= damage;
         if (health < 1) {

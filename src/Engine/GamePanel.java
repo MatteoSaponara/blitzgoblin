@@ -1,6 +1,8 @@
 package Engine;
 
 import GameObject.Rectangle;
+import Game.GameState;
+import Game.ScreenCoordinator;
 import SpriteFont.SpriteFont;
 import Utils.Colors;
 import java.awt.*;
@@ -24,8 +26,10 @@ public class GamePanel extends JPanel {
 
 	private boolean isGamePaused = false;
 	private SpriteFont pauseLabel;
+	private SpriteFont pauseMenuLabel;
 	private KeyLocker keyLocker = new KeyLocker();
-	private final Key pauseKey = Key.P;
+	private final Key pauseKey = Key.ESC;
+	private final Key returnToMenuKey = Key.M;
 	private Thread gameLoopProcess;
 
 	private Key showFPSKey = Key.G;
@@ -76,9 +80,8 @@ public class GamePanel extends JPanel {
 
 		screenManager = new ScreenManager();
 
-		pauseLabel = new SpriteFont("PAUSE", 365, 280, Engine.Config.DEFAULT_FONT, 24, Color.white);
-		pauseLabel.setOutlineColor(Color.black);
-		pauseLabel.setOutlineThickness(2.0f);
+		pauseLabel = new SpriteFont("PAUSE", 365, 280, Engine.Config.DEFAULT_FONT, 36, Color.white);
+		pauseMenuLabel = new SpriteFont("M - Return to Menu", 0, 330, Engine.Config.DEFAULT_FONT, 28, Color.white);
 
 		fpsDisplayLabel = new SpriteFont("FPS", COUNTER_X, COUNTER_Y, Engine.Config.DEFAULT_FONT, 12, Color.white);
 		fpsDisplayLabel.setOutlineColor(Color.black);
@@ -149,6 +152,7 @@ public class GamePanel extends JPanel {
 	public void update() {
 		long updateStartNanos = System.nanoTime();
 		updatePauseState();
+		updatePauseMenuState();
 		updateShowFPSState();
 		updateHitboxesState();
 		
@@ -167,13 +171,52 @@ public class GamePanel extends JPanel {
 	}
 
 	private void updatePauseState() {
-		if (Keyboard.isKeyDown(pauseKey) && !keyLocker.isKeyLocked(pauseKey)) {
+		if (Keyboard.isKeyDown(pauseKey) && !keyLocker.isKeyLocked(pauseKey) && isGameplayScreen()) {
 			isGamePaused = !isGamePaused;
 			keyLocker.lockKey(pauseKey);
 		}
 
 		if (Keyboard.isKeyUp(pauseKey)) {
 			keyLocker.unlockKey(pauseKey);
+		}
+	}
+
+	private boolean isGameplayScreen() {
+		if (!(screenManager.getCurrentScreen() instanceof ScreenCoordinator)) {
+			return false;
+		}
+
+		GameState gameState = ((ScreenCoordinator) screenManager.getCurrentScreen()).getGameState();
+		switch (gameState) {
+			case LEVEL:
+			case LEVEL1:
+			case LEVEL2:
+			case LEVEL3:
+			case LEVEL4:
+			case LEVEL5:
+			case LEVEL6:
+			case LEVEL7:
+			case LEVEL8:
+			case LEVEL9:
+			case GAMBLING_ROOM:
+			case BOSS_ROOM:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	private void updatePauseMenuState() {
+		if (Keyboard.isKeyDown(returnToMenuKey) && !keyLocker.isKeyLocked(returnToMenuKey)) {
+			keyLocker.lockKey(returnToMenuKey);
+			if (isGamePaused && screenManager.getCurrentScreen() instanceof ScreenCoordinator) {
+				((ScreenCoordinator) screenManager.getCurrentScreen()).setGameState(GameState.MENU);
+				isGamePaused = false;
+			}
+		}
+
+		if (Keyboard.isKeyUp(returnToMenuKey)) {
+			keyLocker.unlockKey(returnToMenuKey);
 		}
 	}
 
@@ -227,8 +270,12 @@ public class GamePanel extends JPanel {
 
 		// if game is paused, draw pause gfx over Screen gfx
 		if (isGamePaused) {
-			pauseLabel.draw(graphicsHandler);
 			graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), new Color(0, 0, 0, 100));
+			int labelWidth = graphicsHandler.getGraphics().getFontMetrics(pauseMenuLabel.getFont())
+					.stringWidth(pauseMenuLabel.getText());
+			pauseMenuLabel.setX((ScreenManager.getScreenWidth() - labelWidth) / 2f);
+			pauseLabel.draw(graphicsHandler);
+			pauseMenuLabel.draw(graphicsHandler);
 		}
 
 		if (debugCountersEnabled) {

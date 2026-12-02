@@ -114,7 +114,7 @@ public class GunPCannonBall extends Enemy {
         return new HashMap<String, Frame[]>() {{
             put("DEFAULT", new Frame[] {
                 new FrameBuilder(spriteSheet.getSprite(0, 0))
-                    .withScale(10)
+                    .withScale(5)
                     .withBounds(0, 0, 15, 15)
                     .build()
             });

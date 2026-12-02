@@ -10,7 +10,7 @@ import java.awt.Font;
 import java.awt.image.BufferedImage;
 import java.util.concurrent.ThreadLocalRandom;
 
-final class SlotMachineDisplay {
+public final class SlotMachineDisplay {
     private static final int COIN_FRAME_SIZE = 26;
     private static final int COIN_FRAME_HEIGHT = 30;
     private static final int SPIN_DURATION = Config.TARGET_FPS;
@@ -24,12 +24,27 @@ final class SlotMachineDisplay {
     private static final int HEART_SIZE = 28;
     private static final int TEXT_X = 60;
     private static final int TEXT_Y = 53;
+    private static final int BOSS_PREVIEW_X = 46;
+    private static final int BOSS_PREVIEW_Y = 87;
+    private static final int BOSS_PREVIEW_WIDTH = 49;
+    private static final int BOSS_PREVIEW_HEIGHT = 35;
     private static final BufferedImage[] COIN_FRAMES = loadCoinFrames();
     private static final BufferedImage HEART_ICON =
             ImageLoader.loadSubImage("heart.png", 0, 0, 30, 30);
-    private static final Outcome[] OUTCOMES = Outcome.values();
+    private static final BufferedImage GOBLIN_ICON =
+            ImageLoader.loadSubImage("enemygoblin.png", 0, 0, 48, 52);
+    private static final BufferedImage GARGOYLE_ICON =
+            ImageLoader.loadSubImage("Walrus.png", 0, 0, 24, 24);
+    private static final BufferedImage COIN_MIMIC_ICON =
+            ImageLoader.loadSubImage("fakecoin.png", 0, 0, 38, 43);
+    private static final Outcome[] SLOT_MACHINE_OUTCOMES = {
+            Outcome.NOTHING, Outcome.EXTRA_HEART
+    };
+    private static final Outcome[] ENEMY_OUTCOMES = {
+            Outcome.GOBLIN, Outcome.GARGOYLE, Outcome.ARMORED, Outcome.COIN_MIMIC
+    };
 
-    enum Outcome {
+    public enum Outcome {
         NOTHING(null, 9) {
             @Override
             void award(Player player) {
@@ -41,7 +56,11 @@ final class SlotMachineDisplay {
                 player.setMaxHealth(player.getMaxHealth() + 1);
                 player.setPlayerHealth(player.getHealth() + 1);
             }
-        };
+        },
+        GOBLIN(GOBLIN_ICON, 33),
+        GARGOYLE(GARGOYLE_ICON, 33),
+        ARMORED(GOBLIN_ICON, 24),
+        COIN_MIMIC(COIN_MIMIC_ICON, 10);
 
         private final BufferedImage icon;
         private final int weight;
@@ -51,7 +70,8 @@ final class SlotMachineDisplay {
             this.weight = weight;
         }
 
-        abstract void award(Player player);
+        void award(Player player) {
+        }
     }
 
     private enum State {
@@ -66,13 +86,51 @@ final class SlotMachineDisplay {
     private int resultTicks;
     private boolean resultFramePending;
     private Outcome selectedOutcome;
+    private final Outcome[] outcomes;
+    private final boolean showCost;
+    private final int outcomeX;
+    private final int outcomeY;
+    private final int outcomeWidth;
+    private final int outcomeHeight;
 
-    void startSpin() {
+    public SlotMachineDisplay() {
+        this(SLOT_MACHINE_OUTCOMES, true, HEART_X, HEART_Y, HEART_SIZE, HEART_SIZE);
+    }
+
+    private SlotMachineDisplay(Outcome[] outcomes, boolean showCost,
+                               int outcomeX, int outcomeY, int outcomeWidth, int outcomeHeight) {
+        this.outcomes = outcomes;
+        this.showCost = showCost;
+        this.outcomeX = outcomeX;
+        this.outcomeY = outcomeY;
+        this.outcomeWidth = outcomeWidth;
+        this.outcomeHeight = outcomeHeight;
+    }
+
+    public static SlotMachineDisplay forEnemyPreviews() {
+        return new SlotMachineDisplay(ENEMY_OUTCOMES, false,
+                BOSS_PREVIEW_X, BOSS_PREVIEW_Y, BOSS_PREVIEW_WIDTH, BOSS_PREVIEW_HEIGHT);
+    }
+
+    public void startSpin() {
         beginSpin(chooseOutcome());
     }
 
-    boolean canGamble() {
+    public boolean canGamble() {
         return state != State.SPINNING && !resultFramePending;
+    }
+
+    public boolean hasOutcomeDisplay() {
+        return state != State.COST;
+    }
+
+    public void reset() {
+        state = State.COST;
+        coinAnimationTicks = 0;
+        spinTicks = 0;
+        resultTicks = 0;
+        resultFramePending = false;
+        selectedOutcome = null;
     }
 
     private void beginSpin(Outcome outcome) {
@@ -82,7 +140,7 @@ final class SlotMachineDisplay {
         this.state = State.SPINNING;
     }
 
-    Outcome update() {
+    public Outcome update() {
         coinAnimationTicks++;
         if (state == State.SPINNING && ++spinTicks >= SPIN_DURATION) {
             state = State.RESULT;
@@ -100,14 +158,16 @@ final class SlotMachineDisplay {
         return null;
     }
 
-    void draw(GraphicsHandler graphicsHandler, int machineX, int machineY) {
+    public void draw(GraphicsHandler graphicsHandler, int machineX, int machineY) {
         switch (state) {
             case COST:
-                drawCost(graphicsHandler, machineX, machineY);
+                if (showCost) {
+                    drawCost(graphicsHandler, machineX, machineY);
+                }
                 break;
             case SPINNING:
                 drawOutcome(graphicsHandler, machineX, machineY,
-                        OUTCOMES[(spinTicks / FLICKER_INTERVAL) % OUTCOMES.length]);
+                        outcomes[(spinTicks / FLICKER_INTERVAL) % outcomes.length]);
                 break;
             case RESULT:
                 drawOutcome(graphicsHandler, machineX, machineY, selectedOutcome);
@@ -126,10 +186,18 @@ final class SlotMachineDisplay {
     }
 
     private void drawOutcome(GraphicsHandler graphicsHandler, int machineX, int machineY, Outcome outcome) {
-        if (outcome.icon != null) {
-            drawImage(graphicsHandler, outcome.icon,
-                    machineX + HEART_X, machineY + HEART_Y, HEART_SIZE, HEART_SIZE);
+        if (outcome.icon == null) {
+            return;
         }
+
+        float iconScale = Math.min(
+                (float) outcomeWidth / outcome.icon.getWidth(),
+                (float) outcomeHeight / outcome.icon.getHeight());
+        int iconWidth = Math.max(1, Math.round(outcome.icon.getWidth() * iconScale));
+        int iconHeight = Math.max(1, Math.round(outcome.icon.getHeight() * iconScale));
+        int iconX = machineX + outcomeX + (outcomeWidth - iconWidth) / 2;
+        int iconY = machineY + outcomeY + (outcomeHeight - iconHeight) / 2;
+        drawImage(graphicsHandler, outcome.icon, iconX, iconY, iconWidth, iconHeight);
     }
 
     private void drawImage(GraphicsHandler graphicsHandler, BufferedImage image,
@@ -149,12 +217,12 @@ final class SlotMachineDisplay {
 
     private Outcome chooseOutcome() {
         int totalWeight = 0;
-        for (Outcome outcome : OUTCOMES) {
+        for (Outcome outcome : outcomes) {
             totalWeight += outcome.weight;
         }
 
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
-        for (Outcome outcome : OUTCOMES) {
+        for (Outcome outcome : outcomes) {
             if (roll < outcome.weight) {
                 return outcome;
             }
