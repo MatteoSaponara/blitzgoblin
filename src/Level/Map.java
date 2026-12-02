@@ -3,7 +3,7 @@ package Level;
 import Enemies.BlockMimicEnemy;
 import Enemies.BugEnemy;
 import Enemies.CoinMimicEnemy;
-import Enemies.GargoyleEnemy;
+import Enemies.GhostWalrus;
 import Enemies.GoblinEnemy;
 import Enemies.HeroEnemy;
 import Enemies.Turret;
@@ -573,8 +573,8 @@ public abstract class Map {
         else if(enemyClassIN == CoinMimicEnemy.class){
             enemyOut = new CoinMimicEnemy(getMapTile(x, y).getLocation(), currentGameplayLayer, currentGameplayLayer, directionIN);
         }
-        else if(enemyClassIN == GargoyleEnemy.class){
-            enemyOut = new GargoyleEnemy(getMapTile(x, y).getLocation(), currentGameplayLayer, currentGameplayLayer, directionIN);
+        else if(enemyClassIN == GhostWalrus.class){
+            enemyOut = new GhostWalrus(getMapTile(x, y).getLocation(), currentGameplayLayer, currentGameplayLayer, directionIN);
         }
         else if(enemyClassIN == HeroEnemy.class){
             enemyOut = new HeroEnemy(getMapTile(x, y).getLocation(), currentGameplayLayer, currentGameplayLayer, directionIN);

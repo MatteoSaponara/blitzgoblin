@@ -2,7 +2,7 @@ package Maps;
 
 import Enemies.BugEnemy;
 import Enemies.CoinMimicEnemy;
-import Enemies.GargoyleEnemy;
+import Enemies.GhostWalrus;
 import Enemies.GoblinEnemy;
 import Enemies.HeroEnemy;
 import Enemies.Turret;
@@ -46,7 +46,7 @@ public class TestMap extends Map {
         enemies.add(spawnEnemy(Turret.class, 12, 10, Direction.LEFT));
         enemies.add(spawnEnemy(HeroEnemy.class, 63, 19, Direction.LEFT));
         enemies.add(spawnEnemy(CoinMimicEnemy.class, 20, 23, Direction.LEFT));
-        enemies.add(spawnEnemy(GargoyleEnemy.class, 13, 20, Direction.LEFT));
+        enemies.add(spawnEnemy(GhostWalrus.class, 13, 20, Direction.LEFT));
         /*GoblinEnemy goblinEnemy1 = new GoblinEnemy(getMapTile(35, 16).getLocation().subtractY(25), Direction.RIGHT);
         enemies.add(goblinEnemy1);
         GoblinEnemy goblinEnemy2 = new GoblinEnemy(getMapTile(42, 26).getLocation().subtractY(25), Direction.RIGHT);

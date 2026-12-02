@@ -44,15 +44,15 @@ public final class SlotMachineDisplay {
 
     private static final BufferedImage GOBLIN_ICON =
             ImageLoader.loadSubImage("enemygoblin.png", 0, 0, 48, 52);
-    private static final BufferedImage GARGOYLE_ICON =
-            ImageLoader.loadSubImage("Walrus.png", 0, 0, 24, 24);
+    private static final BufferedImage GHOST_WALRUS_ICON =
+            ImageLoader.loadSubImage("ghostWalrusNew.png", 0, 0, 50, 42);
     private static final BufferedImage COIN_MIMIC_ICON =
             ImageLoader.loadSubImage("fakecoin.png", 0, 0, 38, 43);
     private static final Outcome[] SLOT_MACHINE_OUTCOMES = {
             Outcome.NOTHING, Outcome.EXTRA_HEART
     };
     private static final Outcome[] ENEMY_OUTCOMES = {
-            Outcome.GOBLIN, Outcome.GARGOYLE, Outcome.ARMORED, Outcome.COIN_MIMIC
+            Outcome.GOBLIN, Outcome.GHOST_WALRUS, Outcome.ARMORED, Outcome.COIN_MIMIC
     };
 
 
@@ -89,7 +89,7 @@ public final class SlotMachineDisplay {
         },
 
         GOBLIN(GOBLIN_ICON, 33),
-        GARGOYLE(GARGOYLE_ICON, 33),
+        GHOST_WALRUS(GHOST_WALRUS_ICON, 33),
         ARMORED(GOBLIN_ICON, 24),
         COIN_MIMIC(COIN_MIMIC_ICON, 10);
 

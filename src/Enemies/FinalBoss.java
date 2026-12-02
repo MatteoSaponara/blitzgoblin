@@ -460,8 +460,8 @@ public class FinalBoss extends Enemy implements IDamagable {
             case GOBLIN:
                 addSpawnedMinion(new GoblinEnemy(spawnLocation, map.getCurrentGameplayLayer(), map.getCurrentGameplayLayer(), Direction.LEFT));
                 break;
-            case GARGOYLE:
-                addSpawnedMinion(new GargoyleEnemy(spawnLocation, Direction.LEFT));
+            case GHOST_WALRUS:
+                addSpawnedMinion(new GhostWalrus(spawnLocation, Direction.LEFT));
                 break;
             case ARMORED:
                 addSpawnedMinion(new ArmoredEnemy(spawnLocation, Direction.LEFT));

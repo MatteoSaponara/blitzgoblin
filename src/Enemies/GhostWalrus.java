@@ -17,7 +17,10 @@ import Utils.Point;
 import java.util.HashMap;
 
 public class GhostWalrus extends Enemy implements IDamagable {
-    private float flySpeed = 4f; //Speed of the Gargoyle when the player is in its aggro range
+    private static final int FRAME_WIDTH = 50;
+    private static final int FRAME_HEIGHT = 42;
+    private static final int FRAME_DELAY = 24;
+    private float flySpeed = 3.5f;
     private Direction startFacingDirection;
     private Direction facingDirection;
     private float aggroRadius = 315f; // 35 x 35 pixels is the size of a tile, so 280 pixels is about 8 tiles away from the player
@@ -25,7 +28,15 @@ public class GhostWalrus extends Enemy implements IDamagable {
     private int health = 30;
 
     public GhostWalrus(Point location, Direction facingDirection) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("GhostWalrus.png"), 24, 24), "FLY_LEFT");
+        super(location.x, location.y,
+                new SpriteSheet(ImageLoader.load("ghostWalrusNew.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
+        this.startFacingDirection = facingDirection;
+        this.initialize();
+    }
+
+    public GhostWalrus(Point location, int numLayer, int gameplayLayer, Direction facingDirection) {
+        super(location.x, location.y, numLayer, gameplayLayer,
+                new SpriteSheet(ImageLoader.load("ghostWalrusNew.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
@@ -34,11 +45,7 @@ public class GhostWalrus extends Enemy implements IDamagable {
     public void initialize() {
         super.initialize();
         facingDirection = startFacingDirection;
-        if (facingDirection == Direction.RIGHT) {
-            currentAnimationName = "FLY_RIGHT";
-        } else if (facingDirection == Direction.LEFT) {
-            currentAnimationName = "FLY_LEFT";
-        }
+        currentAnimationName = "IDLE";
     }
 
     @Override
@@ -50,11 +57,9 @@ public class GhostWalrus extends Enemy implements IDamagable {
             chasing = true;
             if (player.getX() > this.getX()) {
                 facingDirection = Direction.RIGHT;
-                currentAnimationName = "FLY_RIGHT";
             }
             else if (player.getX() <= this.getX()) {
                 facingDirection = Direction.LEFT;
-                currentAnimationName = "FLY_LEFT";
             }
         }
 
@@ -82,18 +87,15 @@ public class GhostWalrus extends Enemy implements IDamagable {
     @Override
     public HashMap<String, Frame[]> loadAnimations(SpriteSheet spriteSheet) {
         return new HashMap<String, Frame[]>() {{
-            put("FLY_RIGHT", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(0, 0))
-                           .withScale(3)
-                           .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
-                           .build()
-            });
-
-            put("FLY_LEFT", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(0, 0))
-                           .withScale(3)
-                           .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
-                           .build()
+            put("IDLE", new Frame[] {
+                    new FrameBuilder(spriteSheet.getImage().getSubimage(0, 0, FRAME_WIDTH, FRAME_HEIGHT), FRAME_DELAY)
+                            .withScale(1.4f)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getImage().getSubimage(FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT), FRAME_DELAY)
+                            .withScale(1.4f)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build()
             });
         }};
     }

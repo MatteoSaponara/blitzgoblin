@@ -2,7 +2,7 @@ package Maps;
 
 import Enemies.BlockMimicEnemy;
 import Enemies.CoinMimicEnemy;
-import Enemies.GargoyleEnemy;
+import Enemies.GhostWalrus;
 import Enemies.GoblinEnemy;
 import Enemies.Turret;
 import Engine.ImageLoader;
@@ -69,8 +69,8 @@ public class level1 extends Map {
         GoblinEnemy goblinEnemy3 = new GoblinEnemy(getMapTile(10, 15).getLocation().addY(2), this.getCurrentGameplayLayer(), this.getCurrentGameplayLayer(), Direction.RIGHT);
         enemies.add(goblinEnemy3);
 
-        GargoyleEnemy gargoyleEnemy = new GargoyleEnemy(getMapTile(62, 10).getLocation().addY(2), Direction.LEFT);
-        enemies.add(gargoyleEnemy);
+        GhostWalrus ghostWalrus = new GhostWalrus(getMapTile(62, 10).getLocation().addY(2), Direction.LEFT);
+        enemies.add(ghostWalrus);
         
         CoinMimicEnemy coinMimicEnemy = new CoinMimicEnemy(getMapTile(59, 13).getLocation(), Direction.LEFT);
         enemies.add(coinMimicEnemy);

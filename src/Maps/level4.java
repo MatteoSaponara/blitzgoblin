@@ -3,7 +3,7 @@ package Maps;
 import Enemies.ArmoredEnemy;
 import Enemies.BlockMimicEnemy;
 import Enemies.CoinMimicEnemy;
-import Enemies.GargoyleEnemy;
+import Enemies.GhostWalrus;
 import Enemies.GoblinEnemy;
 import Enemies.Lever;
 import Enemies.Statlactite;
@@ -53,7 +53,7 @@ public class level4 extends Map {
 
         enemies.add(new ArmoredEnemy(getMapTile(15, 27).getLocation().addY(2), Direction.LEFT));
 
-        enemies.add(new GargoyleEnemy(getMapTile(54, 9).getLocation().addY(2), Direction.LEFT));
+        enemies.add(new GhostWalrus(getMapTile(54, 9).getLocation().addY(2), Direction.LEFT));
 
         enemies.add(new CoinMimicEnemy(getMapTile(9, 20).getLocation(), Direction.LEFT));
 
