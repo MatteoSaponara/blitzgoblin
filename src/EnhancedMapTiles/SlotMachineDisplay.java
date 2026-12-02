@@ -31,7 +31,7 @@ public final class SlotMachineDisplay {
     private static final BufferedImage[] COIN_FRAMES = loadCoinFrames();
     private static final BufferedImage HEART_ICON =
             ImageLoader.loadSubImage("heart.png", 0, 0, 30, 30);
-<<<<<<< HEAD
+
     private static final BufferedImage HEARTT_ICON =
             ImageLoader.loadSubImage("heartG2.png", 0, 0, 30, 30);
     private static final BufferedImage GPOne_ICON =
@@ -41,7 +41,7 @@ public final class SlotMachineDisplay {
     private static final BufferedImage GPC_ICON =
             ImageLoader.loadSubImage("ammocannon.png", 0, 0, 28, 24);
     private static final Outcome[] OUTCOMES = Outcome.values();
-=======
+
     private static final BufferedImage GOBLIN_ICON =
             ImageLoader.loadSubImage("enemygoblin.png", 0, 0, 48, 52);
     private static final BufferedImage GARGOYLE_ICON =
@@ -54,7 +54,7 @@ public final class SlotMachineDisplay {
     private static final Outcome[] ENEMY_OUTCOMES = {
             Outcome.GOBLIN, Outcome.GARGOYLE, Outcome.ARMORED, Outcome.COIN_MIMIC
     };
->>>>>>> 39fe50a4667ad7db19e034af2a0babac6a2253e2
+
 
     public enum Outcome {
         NOTHING(null, 9) {
