@@ -129,6 +129,7 @@ public class EditorControlPanel extends JPanel implements EditorControlPanelInte
                 MapFileStorage.getWritablePath(fileName), StandardCharsets.UTF_8)) {
             fileWriter.write(map.getWidth() + " " + map.getHeight() + " " +map.getCurrentMapLayerNumber()+"\n");
             MapTile[][] mapTiles = map.getAllMapTiles();
+            int[] entityGroupIDs = map.getEntityMapTileGroupIDs();
             for(int layerNum = 0; layerNum < map.getCurrentMapLayerNumber(); layerNum++) {
                 for (int i = 0; i < map.getHeight(); i++) {
                     for (int j = 0; j < map.getWidth(); j++) {
@@ -140,6 +141,10 @@ public class EditorControlPanel extends JPanel implements EditorControlPanelInte
                         TileBuilder.getEntityMapTiles()[j + map.getWidth() * i].getTileIndex() > 0) {
                         System.err.println("tileindex: "+TileBuilder.getEntityMapTiles()[j + map.getWidth() * i].getTileIndex());
                         fileWriter.write(" : "+TileBuilder.getEntityMapTiles()[j + map.getWidth() * i].getTileIndex());
+                        int groupID = entityGroupIDs[j + map.getWidth() * i];
+                        if (groupID >= 0) {
+                            fileWriter.write(" : " + groupID);
+                        }
                         }
                         if (j < map.getWidth() - 1) {
                             fileWriter.write(" ");

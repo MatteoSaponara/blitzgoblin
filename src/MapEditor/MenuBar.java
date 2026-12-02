@@ -13,6 +13,7 @@ public class MenuBar extends JMenuBar {
     JCheckBoxMenuItem showEnchancedMapTiles;
     JCheckBoxMenuItem showTriggers;
     JCheckBoxMenuItem toggleEntityEditingMode;
+    JMenu groupIDEditingMenu;
 
     JButton incrementCurrentlyViewedLayer;
     JButton decrementCurrentlyViewedLayer;
@@ -46,11 +47,52 @@ public class MenuBar extends JMenuBar {
             }
         });
         options.add(showTriggers);
+        groupIDEditingMenu = new JMenu("Group ID: " + tileBuilder.getSelectedGroupID());
+        JCheckBoxMenuItem toggleGroupIDVisibility = new JCheckBoxMenuItem("Show Group IDs", true);
+        toggleGroupIDVisibility.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                tileBuilder.setShowGroupIDLabels(toggleGroupIDVisibility.isSelected());
+            }
+        });
+        groupIDEditingMenu.add(toggleGroupIDVisibility);
+        JMenuItem setGroupID = new JMenuItem("Set Group ID...");
+        setGroupID.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String input = JOptionPane.showInputDialog(
+                        MenuBar.this,
+                        "Enter a non-negative group ID:",
+                        tileBuilder.getSelectedGroupID());
+                if (input == null) {
+                    return;
+                }
+                try {
+                    int groupID = Integer.parseInt(input.trim());
+                    if (groupID < 0) {
+                        throw new NumberFormatException();
+                    }
+                    tileBuilder.setSelectedGroupID(groupID);
+                    groupIDEditingMenu.setText("Group ID: " + groupID);
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(
+                            MenuBar.this,
+                            "Group ID must be a non-negative integer.",
+                            "Invalid Group ID",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+        groupIDEditingMenu.add(setGroupID);
+        groupIDEditingMenu.setVisible(false);
+        options.add(groupIDEditingMenu);
         toggleEntityEditingMode = new JCheckBoxMenuItem("Toggle Entity Editing Mode");
         toggleEntityEditingMode.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                tileBuilder.setToggleEditEntitiesMode(!tileBuilder.getToggleEditEntitiesMode());
+                boolean entityEditing = toggleEntityEditingMode.isSelected();
+                tileBuilder.setToggleEditEntitiesMode(entityEditing);
+                groupIDEditingMenu.setVisible(entityEditing);
             }
         });
         options.add(showEnchancedMapTiles);
