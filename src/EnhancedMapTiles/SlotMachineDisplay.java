@@ -8,6 +8,8 @@ import Level.Player;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.image.BufferedImage;
+import java.util.Collections;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class SlotMachineDisplay {
@@ -154,7 +156,11 @@ public final class SlotMachineDisplay {
     }
 
     public void startSpin() {
-        beginSpin(chooseOutcome());
+        startSpinExcluding(Collections.emptySet());
+    }
+
+    public void startSpinExcluding(Set<Outcome> excludedOutcomes) {
+        beginSpin(chooseOutcome(excludedOutcomes));
     }
 
     public boolean canGamble() {
@@ -256,14 +262,22 @@ public final class SlotMachineDisplay {
         return Math.round(pixelGridCoordinate * Config.PIXEL_SCALE);
     }
 
-    private Outcome chooseOutcome() {
+    private Outcome chooseOutcome(Set<Outcome> excludedOutcomes) {
         int totalWeight = 0;
         for (Outcome outcome : outcomes) {
-            totalWeight += outcome.weight;
+            if (outcome != null && !excludedOutcomes.contains(outcome)) {
+                totalWeight += outcome.weight;
+            }
+        }
+        if (totalWeight <= 0) {
+            throw new IllegalStateException("No available slot machine outcome selected");
         }
 
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
         for (Outcome outcome : outcomes) {
+            if (outcome == null || excludedOutcomes.contains(outcome)) {
+                continue;
+            }
             if (roll < outcome.weight) {
                 return outcome;
             }

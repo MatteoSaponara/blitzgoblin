@@ -20,11 +20,12 @@ import Utils.Point;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class FinalBoss extends Enemy implements IDamagable {
-    public static final int MAX_HEALTH = 1000;
+    public static final int MAX_HEALTH = 1200;
     private static final int EXPLOSION_COLUMNS = 6;
     private static final int EXPLOSION_FRAME_WIDTH = 72;
     private static final int EXPLOSION_FRAME_HEIGHT = 106;
@@ -37,10 +38,15 @@ public class FinalBoss extends Enemy implements IDamagable {
     private static final int SLOT_MACHINE_FRAME_WIDTH = 134;
     private static final int SLOT_MACHINE_FRAME_HEIGHT = 150;
     private static final int SLOT_MACHINE_IDLE_FRAME_DELAY = 12;
-    private static final float FLOATING_GAP = 16f;
+    private static final float WALKING_BOSS_SCREEN_HEIGHT = 0.05f;
+    private static final float WALKING_BOSS_RISE_SPEED = 4f;
+    private static final float SPAWNING_BOSS_FALL_SPEED = 8f;
     private static final int IDLE_FRAME_DELAY = 10;
     private static final int TRANSITION_DELAY = 8;
     private static final int HAND_SLIDE_DURATION = 30;
+    private static final int WALKING_PHASE_DURATION = Config.TARGET_FPS * 4;
+    private static final int SPAWN_ROLL_COUNT = 3;
+    private static final float MINION_SPAWN_HEIGHT_ABOVE_FLOOR = 100f;
     private static final float HAND_OVERLAP = 24f;
     private static final float LEFT_HAND_EXTRA_OFFSET = 24f;
     private static final float SLOT_MACHINE_BOUNDS_X = 100;
@@ -56,24 +62,30 @@ public class FinalBoss extends Enemy implements IDamagable {
     private Direction movementDirection;
     private int health = MAX_HEALTH;
     private float aggroRadius = 210f;
-    private float changeDirectionChance = 0.1f;
-    private float attackChance = 0.05f;
     protected FinalBossState finalBossState;
+    private final float floorY;
     private int transitionTimer;
     private int handSlideTimer;
+    private int walkingHandTransitionTimer;
+    private int walkingPhaseTimer;
+    private int spawnRollsRemaining;
     private int deathShakeFrame;
     private int deathExplosionSpawnTimer;
     private boolean pendingHandDamageFlash;
     private final BufferedImage[] deathExplosionFrames;
     private final ArrayList<DeathExplosion> deathExplosions = new ArrayList<>();
     private final ArrayList<Enemy> spawnedMinions = new ArrayList<>();
+    private final HashSet<SlotMachineDisplay.Outcome> spawnOutcomesThisPhase = new HashSet<>();
     private FinalBossHand[] hands = new FinalBossHand[2];
+    private final float[] handTransitionStartX = new float[2];
+    private final float[] handTransitionStartY = new float[2];
     private final SlotMachineDisplay spawnDisplay = SlotMachineDisplay.forEnemyPreviews();
     private Player currentPlayer;
 
     public FinalBoss(Point location) {
         super(location.x, location.y,
                 new SpriteSheet(ImageLoader.load("slotboss.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
+        floorY = location.y + getDisplayHeight();
         startPositionY += getDisplayHeight() - getSlotMachineDisplayHeight();
         movementDirection = Direction.LEFT;
         deathExplosionFrames = loadDeathExplosionFrames();
@@ -89,11 +101,15 @@ public class FinalBoss extends Enemy implements IDamagable {
         movementDirection = Direction.LEFT;
         transitionTimer = 0;
         handSlideTimer = 0;
+        walkingHandTransitionTimer = 0;
+        walkingPhaseTimer = 0;
+        spawnRollsRemaining = 0;
         deathShakeFrame = 0;
         deathExplosionSpawnTimer = 0;
         pendingHandDamageFlash = false;
         deathExplosions.clear();
         spawnedMinions.clear();
+        spawnOutcomesThisPhase.clear();
         currentPlayer = null;
         spawnDisplay.reset();
     }
@@ -121,6 +137,8 @@ public class FinalBoss extends Enemy implements IDamagable {
                 currentAnimationName = getMovementAnimationName();
                 hands[0] = new FinalBossHand(new Point(getX(), getY()), ImageEffect.NONE);
                 hands[1] = new FinalBossHand(new Point(getX(), getY()), ImageEffect.FLIP_HORIZONTAL);
+                hands[0].startWalking(Direction.LEFT);
+                hands[1].startWalking(Direction.RIGHT);
                 float centerX = getX() + (getWidth() - hands[0].getWidth()) / 2f;
                 float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
                 hands[0].setLocation(centerX, centerY);
@@ -139,71 +157,81 @@ public class FinalBoss extends Enemy implements IDamagable {
         }
 
         if (finalBossState == FinalBossState.HANDS_SLIDING) {
+            moveBossToWalkingHeight();
             updateHandSlide();
+            if (finalBossState == FinalBossState.MOVING) {
+                walkingPhaseTimer = WALKING_PHASE_DURATION;
+                beginWalkingHandTransition();
+            }
             super.update(player);
             return;
         }
 
-        SlotMachineDisplay.Outcome rolledOutcome = spawnDisplay.update();
-        if (rolledOutcome != null) {
-            spawnMinion(rolledOutcome, player);
-        }
-        if (finalBossState == FinalBossState.SPAWNING && !spawnDisplay.hasOutcomeDisplay()) {
-            beginSpawnExit();
-        }
-
-        floatAbovePlayer(player);
-
         if (finalBossState == FinalBossState.SPAWN_ENTERING) {
+            moveBossToFloor();
             transitionTimer--;
+            updateHandsToSides(1f - transitionTimer / (float) HAND_SLIDE_DURATION);
             if (transitionTimer <= 0) {
                 finalBossState = FinalBossState.SPAWNING;
                 currentAnimationName = "SPAWN";
-                spawnDisplay.startSpin();
+                startNextSpawnRoll();
+            }
+            super.update(player);
+            return;
+        }
+
+        if (finalBossState == FinalBossState.SPAWNING) {
+            moveBossToFloor();
+            positionHandsBesideBoss(1f);
+            SlotMachineDisplay.Outcome rolledOutcome = spawnDisplay.update();
+            if (rolledOutcome != null) {
+                spawnOutcomesThisPhase.add(rolledOutcome);
+                spawnMinion(rolledOutcome, player);
+            }
+            if (!spawnDisplay.hasOutcomeDisplay()) {
+                if (spawnRollsRemaining > 0) {
+                    startNextSpawnRoll();
+                } else {
+                    beginSpawnExit();
+                }
             }
             super.update(player);
             return;
         }
 
         if (finalBossState == FinalBossState.SPAWN_EXITING) {
+            moveBossToWalkingHeight();
             transitionTimer--;
+            updateWalkingHands(1f - transitionTimer / (float) HAND_SLIDE_DURATION);
             if (transitionTimer <= 0) {
                 finalBossState = FinalBossState.MOVING;
                 currentAnimationName = getMovementAnimationName();
+                walkingPhaseTimer = WALKING_PHASE_DURATION;
             }
             super.update(player);
             return;
         }
 
-        float distanceX = (player.getX1() + player.getX2()) / 2f - (getX1() + getX2()) / 2f;
-        Direction playerDirection = distanceX > 0 ? Direction.RIGHT : Direction.LEFT;
-        float directionChance = changeDirectionChance;
-        if (playerDirection != movementDirection) {
-            directionChance += 0.2f;
-        }
-        if (Math.random() < directionChance) {
-            movementDirection = playerDirection;
-            if (finalBossState == FinalBossState.MOVING) {
-                currentAnimationName = getMovementAnimationName();
-            }
+        moveBossToWalkingHeight();
+        if (--walkingPhaseTimer <= 0) {
+            beginSpawnEntry();
+            super.update(player);
+            return;
         }
 
-        if (finalBossState == FinalBossState.MOVING && Math.random() < attackChance) {
-            finalBossState = FinalBossState.SPAWN_ENTERING;
-            currentAnimationName = "SPAWN_TRANSITION";
-            transitionTimer = TRANSITION_DELAY;
+        float moveAmountX = movementDirection == Direction.LEFT ? -movementSpeed : movementSpeed;
+        float actualMoveAmountX = moveBossHorizontally(moveAmountX);
+        if (Math.abs(actualMoveAmountX - moveAmountX) > 0.01f) {
+            movementDirection = movementDirection == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
+            currentAnimationName = getMovementAnimationName();
         }
-
-        if (finalBossState == FinalBossState.MOVING) {
-            float moveAmountX = movementDirection == Direction.LEFT ? -movementSpeed : movementSpeed;
-            moveXHandleCollision(moveAmountX);
-            for (FinalBossHand hand : hands) {
-                if (hand != null) {
-                    hand.move(moveAmountX);
-                }
-            }
+        if (walkingHandTransitionTimer > 0) {
+            walkingHandTransitionTimer--;
+            updateWalkingHands(
+                    1f - walkingHandTransitionTimer / (float) HAND_SLIDE_DURATION);
+        } else {
+            updateWalkingHands();
         }
-
         super.update(player);
     }
 
@@ -453,49 +481,165 @@ public class FinalBoss extends Enemy implements IDamagable {
         return Math.round(SLOT_MACHINE_FRAME_HEIGHT * SPRITE_SCALE);
     }
 
-    private void floatAbovePlayer(Player player) {
-        float targetY = player.getY() - getHeight() - FLOATING_GAP;
+    private void moveBossToFloor() {
+        moveBossTowardsY(floorY - getHeight(), SPAWNING_BOSS_FALL_SPEED);
+    }
+
+    private float moveBossHorizontally(float moveAmountX) {
+        float boundedX = clampXToMap(getX() + moveAmountX, getWidth());
+        float actualMoveAmountX = moveXHandleCollision(boundedX - getX());
+        setX(clampXToMap(getX(), getWidth()));
+        return actualMoveAmountX;
+    }
+
+    private float clampXToMap(float x, float width) {
+        float maxX = Math.max(0, map.getEndBoundX() - width);
+        return Math.max(0, Math.min(x, maxX));
+    }
+
+    private void moveBossToWalkingHeight() {
+        float targetY = map.getCamera().getY()
+                + Config.GAME_WINDOW_HEIGHT * WALKING_BOSS_SCREEN_HEIGHT;
+        moveBossTowardsY(targetY, WALKING_BOSS_RISE_SPEED);
+    }
+
+    private void moveBossTowardsY(float targetY, float speed) {
         float distanceY = targetY - getY();
         if (Math.abs(distanceY) < 0.01f) {
             return;
         }
+        float moveAmountY = Math.signum(distanceY) * Math.min(speed, Math.abs(distanceY));
+        setY(getY() + moveAmountY);
+    }
 
-        float previousY = getY();
-        float moveAmountY = Math.signum(distanceY) * Math.min(movementSpeed, Math.abs(distanceY));
-        moveYHandleCollision(moveAmountY);
-        float actualMoveAmountY = getY() - previousY;
-        for (FinalBossHand hand : hands) {
-            if (hand != null) {
-                hand.moveY(actualMoveAmountY);
-            }
+    private void beginSpawnEntry() {
+        finalBossState = FinalBossState.SPAWN_ENTERING;
+        currentAnimationName = "SPAWN_TRANSITION";
+        transitionTimer = HAND_SLIDE_DURATION;
+        captureHandTransitionStart();
+        spawnRollsRemaining = SPAWN_ROLL_COUNT;
+        spawnOutcomesThisPhase.clear();
+        spawnDisplay.reset();
+    }
+
+    private void startNextSpawnRoll() {
+        if (spawnRollsRemaining <= 0) {
+            throw new IllegalStateException("No boss spawn rolls remain");
         }
+        spawnDisplay.startSpinExcluding(spawnOutcomesThisPhase);
+        spawnRollsRemaining--;
     }
 
     private void beginSpawnExit() {
         finalBossState = FinalBossState.SPAWN_EXITING;
         currentAnimationName = "SPAWN_TRANSITION";
-        transitionTimer = TRANSITION_DELAY;
+        transitionTimer = HAND_SLIDE_DURATION;
+        captureHandTransitionStart();
+        prepareHandsForWalkingTransition();
     }
 
     private void updateHandSlide() {
         handSlideTimer--;
         float progress = 1f - Math.max(0, handSlideTimer) / (float) HAND_SLIDE_DURATION;
         float easedProgress = progress * progress * (3f - 2f * progress);
-        float centerX = getX() + (getWidth() - hands[0].getWidth()) / 2f;
-        float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
-        float targetY = centerY;
-        float leftTargetX = getX() - hands[0].getWidth() + HAND_OVERLAP - LEFT_HAND_EXTRA_OFFSET;
-        float rightTargetX = getX() + getWidth() - HAND_OVERLAP;
-
-        hands[0].setLocation(centerX + (leftTargetX - centerX) * easedProgress, targetY);
-        hands[1].setLocation(centerX + (rightTargetX - centerX) * easedProgress, targetY);
+        positionHandsBesideBoss(easedProgress);
         if (handSlideTimer <= 0) {
             finalBossState = FinalBossState.MOVING;
         }
     }
 
+    private void positionHandsBesideBoss(float progress) {
+        if (hands[0] == null || hands[1] == null) {
+            return;
+        }
+        float centerX = getX() + (getWidth() - hands[0].getWidth()) / 2f;
+        float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
+        float leftTargetX = getX() - hands[0].getWidth() + HAND_OVERLAP - LEFT_HAND_EXTRA_OFFSET;
+        float rightTargetX = getX() + getWidth() - HAND_OVERLAP;
+
+        hands[0].setLocation(
+                clampXToMap(centerX + (leftTargetX - centerX) * progress, hands[0].getWidth()),
+                centerY);
+        hands[1].setLocation(
+                clampXToMap(centerX + (rightTargetX - centerX) * progress, hands[1].getWidth()),
+                centerY);
+    }
+
+    private void updateHandsToSides(float progress) {
+        if (hands[0] == null || hands[1] == null) {
+            return;
+        }
+        float easedProgress = easeTransition(progress);
+        float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
+        float leftTargetX = clampXToMap(
+                getX() - hands[0].getWidth() + HAND_OVERLAP - LEFT_HAND_EXTRA_OFFSET,
+                hands[0].getWidth());
+        float rightTargetX = clampXToMap(
+                getX() + getWidth() - HAND_OVERLAP, hands[1].getWidth());
+        hands[0].setLocation(
+                handTransitionStartX[0]
+                        + (leftTargetX - handTransitionStartX[0]) * easedProgress,
+                handTransitionStartY[0]
+                        + (centerY - handTransitionStartY[0]) * easedProgress);
+        hands[1].setLocation(
+                handTransitionStartX[1]
+                        + (rightTargetX - handTransitionStartX[1]) * easedProgress,
+                handTransitionStartY[1]
+                        + (centerY - handTransitionStartY[1]) * easedProgress);
+    }
+
+    private void updateWalkingHands() {
+        updateWalkingHands(1f);
+    }
+
+    private void updateWalkingHands(float progress) {
+        if (hands[0] == null || hands[1] == null) {
+            return;
+        }
+        float easedProgress = easeTransition(progress);
+        for (int i = 0; i < hands.length; i++) {
+            FinalBossHand hand = hands[i];
+            hand.walk(floorY);
+            float walkingX = hand.getX();
+            float walkingY = hand.getY();
+            hand.setLocation(
+                    handTransitionStartX[i]
+                            + (walkingX - handTransitionStartX[i]) * easedProgress,
+                    handTransitionStartY[i]
+                            + (walkingY - handTransitionStartY[i]) * easedProgress);
+        }
+    }
+
+    private void beginWalkingHandTransition() {
+        captureHandTransitionStart();
+        prepareHandsForWalkingTransition();
+        walkingHandTransitionTimer = HAND_SLIDE_DURATION;
+    }
+
+    private void prepareHandsForWalkingTransition() {
+        for (FinalBossHand hand : hands) {
+            if (hand != null) {
+                hand.beginWalkingFromCurrentPosition();
+            }
+        }
+    }
+
+    private void captureHandTransitionStart() {
+        for (int i = 0; i < hands.length; i++) {
+            if (hands[i] != null) {
+                handTransitionStartX[i] = hands[i].getX();
+                handTransitionStartY[i] = hands[i].getY();
+            }
+        }
+    }
+
+    private float easeTransition(float progress) {
+        float clampedProgress = Math.max(0f, Math.min(1f, progress));
+        return clampedProgress * clampedProgress * (3f - 2f * clampedProgress);
+    }
+
     private void spawnMinion(SlotMachineDisplay.Outcome outcome, Player player) {
-        Point spawnLocation = new Point(getX(), getY() + 275);
+        Point spawnLocation = new Point(getX(), floorY - MINION_SPAWN_HEIGHT_ABOVE_FLOOR);
         float playerCenterX = (player.getX1() + player.getX2()) / 2f;
         float bossCenterX = getX() + getWidth() / 2f;
         Direction facingDirection = playerCenterX >= bossCenterX ? Direction.RIGHT : Direction.LEFT;
