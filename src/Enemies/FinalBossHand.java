@@ -18,7 +18,7 @@ public class FinalBossHand extends Enemy {
     private static final int IDLE_FRAME_DELAY = 10;
 
     public FinalBossHand(Point location, ImageEffect imageEffect) {
-        super(location.x, location.y,
+        super(location.x, location.y,0,
                 createAnimations(imageEffect), "IDLE");
         initialize();
     }

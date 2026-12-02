@@ -10,7 +10,7 @@ import java.awt.*;
 public class Config {
     public static final int TARGET_FPS = 60;
     public static final String RESOURCES_PATH = "Resources/";
-    public static final String MAP_FILES_PATH = "MapFiles/";
+    public static final String MAP_FILES_PATH = "Resources/MapFiles/";
     public static final String DEFAULT_FONT = "Jacquard 12";
     public static final String DEFAULT_FONT_FILENAME = "Jacquard12-Regular.ttf";
     public static final int GAME_WINDOW_WIDTH = 800;

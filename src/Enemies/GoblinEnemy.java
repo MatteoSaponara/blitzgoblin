@@ -2,6 +2,7 @@ package Enemies;
 
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
+import Engine.ScreenManager;
 import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
@@ -16,8 +17,8 @@ import Utils.Point;
 import java.util.HashMap;
 
 public class GoblinEnemy extends Enemy implements IDamagable{
-    private static final float GRAVITY = 0.5f;
-    private static final float TERMINAL_FALL_MOMENTUM = 7.5f;
+    private static final float GRAVITY = 0.8f;
+    private static final float TERMINAL_FALL_MOMENTUM = 10f;
     private float fallMomentumY;
     private float movementSpeed;
     private float walkSpeed = 2f;
@@ -30,16 +31,18 @@ public class GoblinEnemy extends Enemy implements IDamagable{
     private boolean moving = true;
     private int health = 80;
 
-    public GoblinEnemy (Point location, Direction facingDirection) {
+    public GoblinEnemy (Point location, int layer, int gamePlayLayerIN, Direction facingDirection) {
         // Change BugEnemy.png to GoblinEnemy.png when the sprite is ready
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("enemygoblin.png"), 48, 52), "WALK_LEFT");
+        super(location.x, location.y, layer, gamePlayLayerIN, new SpriteSheet(ImageLoader.load("enemygoblin.png"), 48, 52), "WALK_LEFT");
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
+    private static int numgoblin = 0;
 
     @Override
     public void initialize() {
         super.initialize();
+        numgoblin++;
         facingDirection = startFacingDirection;
         fallMomentumY = 0;
         if (facingDirection == Direction.RIGHT) {
@@ -52,6 +55,7 @@ public class GoblinEnemy extends Enemy implements IDamagable{
 
     @Override
     public void update(Player player) {
+        //System.out.println("numgoblin: "+numgoblin);
         float moveAmountX = 0;
         float moveAmountY = 0;
 

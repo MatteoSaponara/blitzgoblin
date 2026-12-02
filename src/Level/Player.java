@@ -159,7 +159,7 @@ public abstract class Player extends GameObject
 
     public Player(SpriteSheet spriteSheet, float x, float y, String startingAnimationName, boolean hasShotgun)
     {
-        super(spriteSheet, x, y, startingAnimationName);
+        super(spriteSheet, 0, 0, x, y, startingAnimationName);
         this.hasShotgun = hasShotgun;
         facingDirection = Direction.RIGHT;
         airGroundState = AirGroundState.AIR;
@@ -1023,6 +1023,8 @@ public abstract class Player extends GameObject
 
     public int getMaxHealth(){ return maxHealth; }
     
+    public void setInvincible(boolean invincible) { isInvincible = invincible; }
+
     public void addTemporaryHeart() {
 		temporaryHearts++;
 	}
@@ -1386,6 +1388,18 @@ public abstract class Player extends GameObject
     public void unlockCannonAmmo() {
         hasCannonAmmo = true;
     }
+
+    public boolean isSingleAmmoUnlocked() {
+        return hasSingleAmmo;
+    }
+
+    public boolean isTwelveAmmoUnlocked() {
+        return hasTwelveAmmo;
+    }
+
+    public boolean isCannonAmmoUnlocked() {
+        return hasCannonAmmo;
+    }
     
     public int getSingleAmmoDamage() {
 		return singleAmmoDamage;
@@ -1491,6 +1505,7 @@ public abstract class Player extends GameObject
         GunPOne gunPOne = new GunPOne(
                             new Point(getShotgun().getCurrentGunBarrelEndPixelPosition()[0],
                                     getShotgun().getCurrentGunBarrelEndPixelPosition()[1]),
+                                    0,
                             mouseX,
                             mouseY
                         );

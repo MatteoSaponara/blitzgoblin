@@ -4,6 +4,11 @@
 *.iml
 bin/
 .idea/
+!/.idea/
+/.idea/*
+!/.idea/artifacts/
+/.idea/artifacts/*
+!/.idea/artifacts/blitzgoblin_jar.xml
 classes/
 out/
 TestResources/

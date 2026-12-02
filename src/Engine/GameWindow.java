@@ -23,7 +23,7 @@ public class GameWindow {
 
         // loading custom cursor image
         Toolkit toolkit = Toolkit.getDefaultToolkit();
-        Image cursorImage = toolkit.getImage(Config.RESOURCES_PATH+"crosshair.png");
+        Image cursorImage = ImageLoader.load("crosshair.png");
 
         Cursor customCursor = toolkit.createCustomCursor(
             cursorImage,
