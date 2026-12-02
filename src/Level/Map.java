@@ -725,6 +725,12 @@ public abstract class Map {
         this.enemies.add(enemy);
     }
 
+    public void addEnemyAtFrontOfDrawOrder(Enemy enemy) {
+        enemy.setMap(this);
+        // The camera builds its active enemy list in reverse order.
+        this.enemies.add(0, enemy);
+    }
+
     public void addParticle(PhysicsParticle particle) {
         particles.add(particle);
     }

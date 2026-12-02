@@ -13,9 +13,9 @@ The main method for the map editor is in the `MapEditor` package > `MapEditor.ja
 
 ## Building a JAR with IntelliJ IDEA
 
-The project uses the JDK directly and does not require Maven or Gradle. In IntelliJ, set the Project SDK and language level to Java 21 or newer, mark `src` as the Sources Root, then create a JAR artifact from the module output with `Game.Game` as its main class. Include the `Resources` and `MapFiles` directories at the JAR root, preserving those directory names, and use **Build > Build Artifacts** to produce the JAR.
+The project uses the JDK directly and does not require Maven or Gradle. In IntelliJ, set the Project SDK and language level to Java 21 or newer, mark `src` as the Sources Root, then build the `blitzgoblin:jar` artifact with `Game.Game` as its main class. The artifact includes the `Resources` directory at the JAR root, preserving the `Resources` and `Resources/MapFiles` paths used by the game.
 
-The game loads bundled images, audio, fonts, and default maps from the classpath. The map editor writes edits to the project `MapFiles` folder when it is writable; otherwise, it writes to `.blitzgoblin/MapFiles` under the user's home directory.
+The game loads bundled images, audio, fonts, and default maps from the classpath. The map editor writes edits to `Resources/MapFiles` when it is writable; otherwise, it writes to `.blitzgoblin/MapFiles` under the user's home directory.
 
 ## Credits
 **Aggro Range**
