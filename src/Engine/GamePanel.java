@@ -26,10 +26,11 @@ public class GamePanel extends JPanel {
 
 	private boolean isGamePaused = false;
 	private SpriteFont pauseLabel;
-	private SpriteFont pauseMenuLabel;
+	private SpriteFont resumeOption;
+	private SpriteFont backToMenuOption;
+	private int pauseMenuSelection;
 	private KeyLocker keyLocker = new KeyLocker();
 	private final Key pauseKey = Key.ESC;
-	private final Key returnToMenuKey = Key.M;
 	private Thread gameLoopProcess;
 
 	private Key showFPSKey = Key.G;
@@ -81,7 +82,8 @@ public class GamePanel extends JPanel {
 		screenManager = new ScreenManager();
 
 		pauseLabel = new SpriteFont("PAUSE", 365, 280, Engine.Config.DEFAULT_FONT, 36, Color.white);
-		pauseMenuLabel = new SpriteFont("M - Return to Menu", 0, 330, Engine.Config.DEFAULT_FONT, 28, Color.white);
+		resumeOption = new SpriteFont("Resume", 0, 350, Engine.Config.DEFAULT_FONT, 28, Color.white);
+		backToMenuOption = new SpriteFont("Back to Menu", 0, 400, Engine.Config.DEFAULT_FONT, 28, Color.white);
 
 		fpsDisplayLabel = new SpriteFont("FPS", COUNTER_X, COUNTER_Y, Engine.Config.DEFAULT_FONT, 12, Color.white);
 		fpsDisplayLabel.setOutlineColor(Color.black);
@@ -174,6 +176,17 @@ public class GamePanel extends JPanel {
 		if (Keyboard.isKeyDown(pauseKey) && !keyLocker.isKeyLocked(pauseKey) && isGameplayScreen()) {
 			isGamePaused = !isGamePaused;
 			keyLocker.lockKey(pauseKey);
+			if (isGamePaused) {
+				pauseMenuSelection = 0;
+				lockPressedKeys(Key.UP, Key.W);
+				lockPressedKeys(Key.DOWN, Key.S);
+				if (Keyboard.isKeyDown(Key.SPACE)) {
+					keyLocker.lockKey(Key.SPACE);
+				}
+				if (Keyboard.isKeyDown(Key.ENTER)) {
+					keyLocker.lockKey(Key.ENTER);
+				}
+			}
 		}
 
 		if (Keyboard.isKeyUp(pauseKey)) {
@@ -207,16 +220,60 @@ public class GamePanel extends JPanel {
 	}
 
 	private void updatePauseMenuState() {
-		if (Keyboard.isKeyDown(returnToMenuKey) && !keyLocker.isKeyLocked(returnToMenuKey)) {
-			keyLocker.lockKey(returnToMenuKey);
-			if (isGamePaused && screenManager.getCurrentScreen() instanceof ScreenCoordinator) {
+		if (!isGamePaused) {
+			return;
+		}
+
+		boolean upPressed = Keyboard.isKeyDown(Key.UP, Key.W);
+		boolean downPressed = Keyboard.isKeyDown(Key.DOWN, Key.S);
+		if (Keyboard.isKeyUp(Key.UP)) {
+			keyLocker.unlockKey(Key.UP);
+		}
+		if (Keyboard.isKeyUp(Key.W)) {
+			keyLocker.unlockKey(Key.W);
+		}
+		if (Keyboard.isKeyUp(Key.DOWN)) {
+			keyLocker.unlockKey(Key.DOWN);
+		}
+		if (Keyboard.isKeyUp(Key.S)) {
+			keyLocker.unlockKey(Key.S);
+		}
+
+		if (upPressed && !downPressed
+				&& !keyLocker.isKeyLocked(Key.UP) && !keyLocker.isKeyLocked(Key.W)) {
+			lockPressedKeys(Key.UP, Key.W);
+			pauseMenuSelection = 1 - pauseMenuSelection;
+		} else if (downPressed && !upPressed
+				&& !keyLocker.isKeyLocked(Key.DOWN) && !keyLocker.isKeyLocked(Key.S)) {
+			lockPressedKeys(Key.DOWN, Key.S);
+			pauseMenuSelection = 1 - pauseMenuSelection;
+		}
+
+		if (Keyboard.isKeyUp(Key.SPACE)) {
+			keyLocker.unlockKey(Key.SPACE);
+		}
+		if (Keyboard.isKeyUp(Key.ENTER)) {
+			keyLocker.unlockKey(Key.ENTER);
+		}
+		boolean confirmPressed = Keyboard.isKeyDown(Key.SPACE, Key.ENTER);
+		if (confirmPressed && !keyLocker.isKeyLocked(Key.SPACE)
+				&& !keyLocker.isKeyLocked(Key.ENTER)) {
+			lockPressedKeys(Key.SPACE, Key.ENTER);
+			if (pauseMenuSelection == 0) {
+				isGamePaused = false;
+			} else if (screenManager.getCurrentScreen() instanceof ScreenCoordinator) {
 				((ScreenCoordinator) screenManager.getCurrentScreen()).setGameState(GameState.MENU);
 				isGamePaused = false;
 			}
 		}
+	}
 
-		if (Keyboard.isKeyUp(returnToMenuKey)) {
-			keyLocker.unlockKey(returnToMenuKey);
+	private void lockPressedKeys(Key firstKey, Key secondKey) {
+		if (Keyboard.isKeyDown(firstKey)) {
+			keyLocker.lockKey(firstKey);
+		}
+		if (Keyboard.isKeyDown(secondKey)) {
+			keyLocker.lockKey(secondKey);
 		}
 	}
 
@@ -271,11 +328,38 @@ public class GamePanel extends JPanel {
 		// if game is paused, draw pause gfx over Screen gfx
 		if (isGamePaused) {
 			graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), new Color(0, 0, 0, 100));
-			int labelWidth = graphicsHandler.getGraphics().getFontMetrics(pauseMenuLabel.getFont())
-					.stringWidth(pauseMenuLabel.getText());
-			pauseMenuLabel.setX((ScreenManager.getScreenWidth() - labelWidth) / 2f);
+			FontMetrics pauseFontMetrics = graphicsHandler.getGraphics().getFontMetrics(pauseLabel.getFont());
+			pauseLabel.setX((ScreenManager.getScreenWidth()
+					- pauseFontMetrics.stringWidth(pauseLabel.getText())) / 2f);
 			pauseLabel.draw(graphicsHandler);
-			pauseMenuLabel.draw(graphicsHandler);
+
+			FontMetrics fontMetrics = graphicsHandler.getGraphics().getFontMetrics(resumeOption.getFont());
+			int resumeWidth = fontMetrics.stringWidth(resumeOption.getText());
+			int backToMenuWidth = fontMetrics.stringWidth(backToMenuOption.getText());
+			int selectedY = pauseMenuSelection == 0 ? 355 : 405;
+			int selectedWidth = pauseMenuSelection == 0 ? resumeWidth : backToMenuWidth;
+			if (pauseMenuSelection == 0) {
+				resumeOption.setColor(Color.white);
+				backToMenuOption.setColor(Color.lightGray);
+			} else {
+				resumeOption.setColor(Color.lightGray);
+				backToMenuOption.setColor(Color.white);
+			}
+
+			int resumeX = (ScreenManager.getScreenWidth() - resumeWidth) / 2;
+			int backToMenuX = (ScreenManager.getScreenWidth() - backToMenuWidth) / 2;
+			resumeOption.setX(resumeX);
+			backToMenuOption.setX(backToMenuX);
+			resumeOption.draw(graphicsHandler);
+			backToMenuOption.draw(graphicsHandler);
+			graphicsHandler.drawFilledRectangleWithBorder(
+					(ScreenManager.getScreenWidth() - selectedWidth) / 2 - 30,
+					selectedY,
+					20,
+					20,
+					Color.white,
+					Color.black,
+					2);
 		}
 
 		if (debugCountersEnabled) {

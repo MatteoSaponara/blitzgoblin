@@ -26,6 +26,8 @@ public class Cat extends Player {
     private static final int BOUNDS_Y = 10;
     private static final int BOUNDS_WIDTH = 33;
     private static final int BOUNDS_HEIGHT = 40;
+    private static final int CROUCH_BOUNDS_Y = 20;
+    private static final int CROUCH_BOUNDS_HEIGHT = 30;
 
     private boolean spriteHasShotgun;
 
@@ -104,7 +106,7 @@ public class Cat extends Player {
             put("CROUCH_RIGHT", new Frame[] {
                     new FrameBuilder(spriteSheet.getSprite(0, 2), 0)
                             .withScale(SPRITE_SCALE)
-                            .withBounds(BOUNDS_X, BOUNDS_Y, BOUNDS_WIDTH, BOUNDS_HEIGHT)
+                            .withBounds(BOUNDS_X, CROUCH_BOUNDS_Y, BOUNDS_WIDTH, CROUCH_BOUNDS_HEIGHT)
                             .build()
             });
 
@@ -112,7 +114,7 @@ public class Cat extends Player {
                     new FrameBuilder(spriteSheet.getSprite(0, 2), 0)
                             .withScale(SPRITE_SCALE)
                             .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
-                            .withBounds(BOUNDS_X, BOUNDS_Y, BOUNDS_WIDTH, BOUNDS_HEIGHT)
+                            .withBounds(BOUNDS_X, CROUCH_BOUNDS_Y, BOUNDS_WIDTH, CROUCH_BOUNDS_HEIGHT)
                             .build()
             });
 

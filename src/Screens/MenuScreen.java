@@ -37,7 +37,8 @@ public class MenuScreen extends Screen {
     protected SpriteFont backOption;
     protected SpriteFont splashText;
     protected Map background;
-    protected int keyPressTimer;
+    protected boolean downNavigationKeyLocked;
+    protected boolean upNavigationKeyLocked;
     protected int splashTextRotationFrame;
     protected int pointerLocationX, pointerLocationY;
     protected int settingsMenuItemHovered;
@@ -104,7 +105,8 @@ public class MenuScreen extends Screen {
 
 		background = new TitleScreenMapNewVersion();
 		background.setAdjustCamera(false);
-		keyPressTimer = 0;
+        downNavigationKeyLocked = false;
+        upNavigationKeyLocked = false;
 		splashTextRotationFrame = 0;
         settingsMenuItemHovered = 0;
         settingsMenuOpen = false;
@@ -123,17 +125,21 @@ public class MenuScreen extends Screen {
                     + (GamePanel.isHitboxesEnabled() ? "On" : "Off"));
         }
 
-        // if down or up is pressed, change the highlighted menu item
-        if (Keyboard.isKeyDown(Key.DOWN, Key.S) &&  keyPressTimer == 0) {
-            keyPressTimer = 14;
+        boolean downPressed = Keyboard.isKeyDown(Key.DOWN, Key.S);
+        boolean upPressed = Keyboard.isKeyDown(Key.UP, Key.W);
+        if (!downPressed) {
+            downNavigationKeyLocked = false;
+        }
+        if (!upPressed) {
+            upNavigationKeyLocked = false;
+        }
+
+        if (downPressed && !upPressed && !downNavigationKeyLocked) {
+            downNavigationKeyLocked = true;
             moveSelection(1);
-        } else if (Keyboard.isKeyDown(Key.UP, Key.W) &&  keyPressTimer == 0) {
-            keyPressTimer = 14;
+        } else if (upPressed && !downPressed && !upNavigationKeyLocked) {
+            upNavigationKeyLocked = true;
             moveSelection(-1);
-        } else {
-            if (keyPressTimer > 0) {
-                keyPressTimer--;
-            }
         }
 
         if (Keyboard.isKeyUp(Key.SPACE)) {

@@ -99,15 +99,13 @@ public class CoinMimicEnemy extends Enemy implements IDamagable {
     private static final int TRANSFORM_START = 8, TRANSFORM_FRAMES = 4, TRANSFORM_DELAY = 15;
     private static final int CHASE_START = 12, CHASE_FRAMES = 2, CHASE_DELAY = 10;
 
-    // hitboxes (x, y, width, height in sprite pixels) fitted to the art of each frame
-    private static final int[] IDLE_BOUNDS = {6, 4, 26, 26};
-    private static final int[][] TRANSFORM_BOUNDS = {{6, 4, 26, 26}, {5, 5, 28, 25}, {5, 3, 28, 29}, {2, 3, 34, 38}};
-    private static final int[][] CHASE_BOUNDS = {{0, 1, 38, 41}, {1, 0, 36, 43}};
+    // Keep a consistent, tile-sized collision footprint as the mimic changes animation.
+    private static final int[] MIMIC_BOUNDS = {4, 5, 30, 30};
 
-    private static Frame buildFrame(SpriteSheet spriteSheet, int frameIndex, int delay, int[] bounds) {
+    private static Frame buildFrame(SpriteSheet spriteSheet, int frameIndex, int delay) {
         return new FrameBuilder(spriteSheet.getSprite(0, frameIndex), delay)
                 .withScale(SPRITE_SCALE)
-                .withBounds(bounds[0], bounds[1], bounds[2], bounds[3])
+                .withBounds(MIMIC_BOUNDS[0], MIMIC_BOUNDS[1], MIMIC_BOUNDS[2], MIMIC_BOUNDS[3])
                 .build();
     }
 
@@ -116,15 +114,15 @@ public class CoinMimicEnemy extends Enemy implements IDamagable {
     {
         Frame[] idle = new Frame[IDLE_FRAMES];
         for (int i = 0; i < IDLE_FRAMES; i++) {
-            idle[i] = buildFrame(spriteSheet, IDLE_START + i, IDLE_DELAY, IDLE_BOUNDS);
+            idle[i] = buildFrame(spriteSheet, IDLE_START + i, IDLE_DELAY);
         }
         Frame[] transform = new Frame[TRANSFORM_FRAMES];
         for (int i = 0; i < TRANSFORM_FRAMES; i++) {
-            transform[i] = buildFrame(spriteSheet, TRANSFORM_START + i, TRANSFORM_DELAY, TRANSFORM_BOUNDS[i]);
+            transform[i] = buildFrame(spriteSheet, TRANSFORM_START + i, TRANSFORM_DELAY);
         }
         Frame[] chase = new Frame[CHASE_FRAMES];
         for (int i = 0; i < CHASE_FRAMES; i++) {
-            chase[i] = buildFrame(spriteSheet, CHASE_START + i, CHASE_DELAY, CHASE_BOUNDS[i]);
+            chase[i] = buildFrame(spriteSheet, CHASE_START + i, CHASE_DELAY);
         }
 
         return new HashMap<String, Frame[]>() {{
@@ -168,11 +166,7 @@ public class CoinMimicEnemy extends Enemy implements IDamagable {
         if (map == null) {
             return false;
         }
-        int[] revealed = CHASE_BOUNDS[0];
-        float scale = SPRITE_SCALE;
-        GameObject.Rectangle box = new GameObject.Rectangle(
-                getX() + revealed[0] * scale, getY() + revealed[1] * scale,
-                Math.round(revealed[2] * scale), Math.round(revealed[3] * scale));
+        GameObject.Rectangle box = getBounds();
 
         int tileWidth = map.getTileset().getScaledSpriteWidth();
         int tileHeight = map.getTileset().getScaledSpriteHeight();
