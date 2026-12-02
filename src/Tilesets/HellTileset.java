@@ -38,6 +38,13 @@ public class HellTileset extends CommonTileset {
                 .withTileType(TileType.PASSABLE);
         mapTiles.add(torchPoleTile);
 
+        Frame lavaFrame = new FrameBuilder(getSubImage(3, 1))
+                .withScale(tileScale)
+                .build();
+        MapTileBuilder lavaTile = new MapTileBuilder(lavaFrame)
+                .withTileType(TileType.LAVA);
+        mapTiles.add(lavaTile);
+
         return mapTiles;
     }
 }

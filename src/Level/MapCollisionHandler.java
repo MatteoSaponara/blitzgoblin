@@ -21,6 +21,18 @@ public class MapCollisionHandler {
         }
         return false;
     }
+
+    private static boolean ifPlayerTouchedLavaTile(GameObject gameObjectIN, MapTile tl) {
+        if (gameObjectIN instanceof Player && tl.getTileType() == TileType.LAVA) {
+            System.out.println("Touched LAVA tile at: " + tl.getX() + ", " + tl.getY());
+            Player plr = (Player) gameObjectIN;
+            plr.setPlayerHealth(0);
+            plr.setLevelState(LevelState.PLAYER_DEAD);
+            return true;
+        }
+        return false;
+    }
+
     //Health pick-up tile (spike) logic
     private static boolean ifPlayerTouchedHealthPickUpTile(GameObject gameObjectIN, MapTile tl){
         
@@ -69,6 +81,16 @@ public class MapCollisionHandler {
                     return new MapCollisionCheckResult(null, null);
                 }
                 if(ifPlayerTouchedHealthPickUpTile(gameObject, mapTile)) {
+                    return new MapCollisionCheckResult(null, null);
+                }
+
+                if (ifPlayerTouchedDamageTile(gameObject, mapTile)) {
+                    return new MapCollisionCheckResult(null, null);
+                }
+                if (ifPlayerTouchedLavaTile(gameObject, mapTile)) {
+                    return new MapCollisionCheckResult(null, null);
+                }
+                if (ifPlayerTouchedHealthPickUpTile(gameObject, mapTile)) {
                     return new MapCollisionCheckResult(null, null);
                 }
 
@@ -123,6 +145,16 @@ public class MapCollisionHandler {
                     return new MapCollisionCheckResult(null, null);
                 }
                 if(ifPlayerTouchedHealthPickUpTile(gameObject, mapTile)) {
+                    return new MapCollisionCheckResult(null, null);
+                }
+
+                if (ifPlayerTouchedDamageTile(gameObject, mapTile)) {
+                    return new MapCollisionCheckResult(null, null);
+                }
+                if (ifPlayerTouchedLavaTile(gameObject, mapTile)) {
+                    return new MapCollisionCheckResult(null, null);
+                }
+                if (ifPlayerTouchedHealthPickUpTile(gameObject, mapTile)) {
                     return new MapCollisionCheckResult(null, null);
                 }
 
@@ -198,6 +230,8 @@ public class MapCollisionHandler {
                         Math.round(mapTile.getY()), 
                         mapTile.getWidth()/2,
                         mapTile.getHeight()/2))));
+                case LAVA:
+                    return gameObject.intersects(mapTile);
                 default:
                     return false;
             }
