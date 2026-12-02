@@ -132,7 +132,7 @@ public class FinalBoss extends Enemy implements IDamagable {
 
         SlotMachineDisplay.Outcome rolledOutcome = spawnDisplay.update();
         if (rolledOutcome != null) {
-            spawnMinion(rolledOutcome);
+            spawnMinion(rolledOutcome, player);
         }
         if (finalBossState == FinalBossState.SPAWNING && !spawnDisplay.hasOutcomeDisplay()) {
             beginSpawnExit();
@@ -454,20 +454,23 @@ public class FinalBoss extends Enemy implements IDamagable {
         }
     }
 
-    private void spawnMinion(SlotMachineDisplay.Outcome outcome) {
+    private void spawnMinion(SlotMachineDisplay.Outcome outcome, Player player) {
         Point spawnLocation = new Point(getX(), getY() + 275);
+        float playerCenterX = (player.getX1() + player.getX2()) / 2f;
+        float bossCenterX = getX() + getWidth() / 2f;
+        Direction facingDirection = playerCenterX >= bossCenterX ? Direction.RIGHT : Direction.LEFT;
         switch (outcome) {
             case GOBLIN:
-                addSpawnedMinion(new GoblinEnemy(spawnLocation, map.getCurrentGameplayLayer(), map.getCurrentGameplayLayer(), Direction.LEFT));
+                addSpawnedMinion(new GoblinEnemy(spawnLocation, map.getCurrentGameplayLayer(), map.getCurrentGameplayLayer(), facingDirection));
                 break;
             case GHOST_WALRUS:
-                addSpawnedMinion(new GhostWalrus(spawnLocation, Direction.LEFT));
+                addSpawnedMinion(new GhostWalrus(spawnLocation, facingDirection));
                 break;
             case ARMORED:
-                addSpawnedMinion(new ArmoredEnemy(spawnLocation, Direction.LEFT));
+                addSpawnedMinion(new ArmoredEnemy(spawnLocation, facingDirection));
                 break;
             case COIN_MIMIC:
-                addSpawnedMinion(new CoinMimicEnemy(spawnLocation, Direction.LEFT));
+                addSpawnedMinion(new CoinMimicEnemy(spawnLocation, facingDirection));
                 break;
             default:
                 throw new IllegalStateException("Unsupported boss roll outcome: " + outcome);
@@ -476,7 +479,7 @@ public class FinalBoss extends Enemy implements IDamagable {
 
     private void addSpawnedMinion(Enemy minion) {
         spawnedMinions.add(minion);
-        getMap().addEnemy(minion);
+        getMap().addEnemyAtFrontOfDrawOrder(minion);
     }
 
     private String getMovementAnimationName() {

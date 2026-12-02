@@ -1,0 +1,11 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="blitzgoblin:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/blitzgoblin_jar</output-path>
+    <root id="archive" name="blitzgoblin.jar">
+      <element id="module-output" name="blitzgoblin" />
+      <element id="directory" name="Resources">
+        <element id="dir-copy" path="$PROJECT_DIR$/Resources" />
+      </element>
+    </root>
+  </artifact>
+</component>
