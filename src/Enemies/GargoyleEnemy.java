@@ -17,12 +17,13 @@ import Utils.Point;
 import java.util.HashMap;
 
 public class GargoyleEnemy extends Enemy implements IDamagable {
-    private float flySpeed = 1f; //Speed of the Gargoyle when the player is in its aggro range
+    private static final float MAX_RECOIL_VELOCITY = 10f;
+    private float flySpeed = 2f; //Speed of the Gargoyle when the player is in its aggro range
     private Direction startFacingDirection;
     private Direction facingDirection;
     private float aggroRadius = 315f; // 35 x 35 pixels is the size of a tile, so 280 pixels is about 8 tiles away from the player
     private boolean chasing = false;
-    private int health = 10;
+    private int health = 100;
 
     public GargoyleEnemy(Point location, int numLayerIN, int gamePlayLayerIN, Direction facingDirection) {
         super(location.x, location.y, numLayerIN, gamePlayLayerIN, new SpriteSheet(ImageLoader.load("Walrus.png"), 24, 24), "FLY_LEFT");
@@ -77,10 +78,20 @@ public class GargoyleEnemy extends Enemy implements IDamagable {
 
         moveYHandleCollision(moveAmountY);
         moveXHandleCollision(moveAmountX);
-        moveX(moveAmountX);
-        moveY(moveAmountY);
 
         super.update(player);
+    }
+
+    @Override
+    public void PushObjectX(float xValue) {
+        currentVelocity[0] = Math.max(-MAX_RECOIL_VELOCITY,
+                Math.min(MAX_RECOIL_VELOCITY, currentVelocity[0] + xValue));
+    }
+
+    @Override
+    public void PushObjectY(float yValue) {
+        currentVelocity[1] = Math.max(-MAX_RECOIL_VELOCITY,
+                Math.min(MAX_RECOIL_VELOCITY, currentVelocity[1] + yValue));
     }
 
     @Override

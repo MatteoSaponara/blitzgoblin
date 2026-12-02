@@ -106,6 +106,7 @@ public abstract class Player extends GameObject
 	protected int invincibilityTimer = 0;
     protected int health = 3;
     protected int maxHealth = DEFAULT_MAX_HEALTH;
+    protected int temporaryHearts = 0;
     protected int coins = 0;
 
     // melee attack values
@@ -121,6 +122,10 @@ public abstract class Player extends GameObject
     protected final int SINGLE_AMMO_COOLDOWN = 25;
 	protected final int TWELVE_AMMO_COOLDOWN = 60;
 	protected final int CANNON_AMMO_COOLDOWN = 90;
+	
+	protected int singleAmmoDamage = 50;
+	protected int twelveAmmoDamage = 10;
+	protected int cannonAmmoDamage = 200;
     
     protected final int ATTACK_DURATION = 15;
     protected final int ATTACK_WIDTH = 15;
@@ -198,6 +203,12 @@ public abstract class Player extends GameObject
 
             updateFacingFromMouse();
 
+            if (!isNoclipEnabled)
+            {
+                // Recoil must be applied before velocity is integrated for this frame.
+                updateAttack();
+            }
+
             if (isNoclipEnabled)
             {
                 handleNoclipMovement();
@@ -230,7 +241,10 @@ public abstract class Player extends GameObject
 
             previousAirGroundState = airGroundState;
 
-            updateAttack();
+            if (isNoclipEnabled)
+            {
+                updateAttack();
+            }
 
             if (isNoclipEnabled)
             {
@@ -879,7 +893,7 @@ public abstract class Player extends GameObject
             {
                 //enemy.setMapEntityStatus(MapEntityStatus.REMOVED);
                 if (enemy instanceof IDamagable) {
-					((IDamagable) enemy).takeDamage(3);
+					((IDamagable) enemy).takeDamage(30);
 					HasHitEnemy = true;
                     if(!(enemy instanceof Turret)){
                         float amountMovedXIN = (this.getFacingDirection() == Direction.RIGHT) ? ATTACK_PUSHBACK_FORCE : -ATTACK_PUSHBACK_FORCE;
@@ -1008,13 +1022,32 @@ public abstract class Player extends GameObject
 
     public int getMaxHealth(){ return maxHealth; }
     
+    public void setInvincible(boolean invincible) { isInvincible = invincible; }
+
+    public void addTemporaryHeart() {
+		temporaryHearts++;
+	}
+	
+	public int getTemporaryHearts() {
+		return temporaryHearts;
+	}
+	public void setTemporaryHearts(int temporaryHearts) {
+		this.temporaryHearts = temporaryHearts;
+	}
+    
     public void setMaxHealth(int newMaxHealth) {maxHealth = newMaxHealth;}
     public void hurtPlayer(int damage)
     {
         if (!isInvincible && invincibilityTimer <= 0)
         {
-            health = Math.max(0, health - damage);
+            if (damage > 0 && temporaryHearts > 0) {
+				temporaryHearts--;
+			} else {
+				health = Math.max(0, health - damage);
+			}
+			
             invincibilityTimer = INVINCIBILITY_DURATION;
+            
             if (damage > 0)
             {
                 playHurtSound();
@@ -1035,7 +1068,12 @@ public abstract class Player extends GameObject
             // if map entity is an enemy, remove one health
             if (mapEntity instanceof Enemy)
             {
-                health--;
+                if (temporaryHearts > 0) {
+					temporaryHearts--;
+					} else {
+						health--;
+					}
+                
                 invincibilityTimer = INVINCIBILITY_DURATION;
                 playHurtSound();
                 spawnDamageParticles();
@@ -1347,6 +1385,31 @@ public abstract class Player extends GameObject
     public void unlockCannonAmmo() {
         hasCannonAmmo = true;
     }
+    
+    public int getSingleAmmoDamage() {
+		return singleAmmoDamage;
+	}
+
+	public int getTwelveAmmoDamage() {
+		return twelveAmmoDamage;
+	}
+
+	public int getCannonAmmoDamage() {
+		return cannonAmmoDamage;
+	}
+	
+	public void increaseSingleAmmoDamage(int amount) {
+		singleAmmoDamage += amount;
+	}
+
+	public void increaseTwelveAmmoDamage(int amount) {
+		twelveAmmoDamage += amount;
+	}
+
+	public void increaseCannonAmmoDamage(int amount) {
+		cannonAmmoDamage += amount;
+	}
+    
     
     protected void updateShotgunOwnership() {
 		if (hasSingleAmmo || hasTwelveAmmo || hasCannonAmmo) {

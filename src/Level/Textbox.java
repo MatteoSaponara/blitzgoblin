@@ -16,7 +16,7 @@ public class Textbox {
     protected int gap = 0; // horizontal space between lines of text -- only matters with multiline text
 
     public Textbox(String text) {
-		Font font = new Font("Copperplate Gothic Light", Font.PLAIN, 10);        
+		Font font = new Font("Copperplate Gothic Light", Font.PLAIN, 16);        
         Point textLocation = new Point(x + hPadding + borderThickness, y + vPadding + borderThickness);
         spriteFont = new SpriteFont(text, textLocation.x, textLocation.y,  font, Color.white);
     }
@@ -104,7 +104,7 @@ public class Textbox {
     private int getLongestTextWidth(String[] lines, Graphics2D graphics) {
         int longestTextWidth = 0;
         for (String line : lines) {
-            int textWidth = graphics.getFontMetrics().stringWidth(line);
+            int textWidth = graphics.getFontMetrics(spriteFont.getFont()).stringWidth(line);
             if (textWidth > longestTextWidth) {
                 longestTextWidth = textWidth;
             }

@@ -1,6 +1,8 @@
 package Engine;
 
 import GameObject.Rectangle;
+import Game.GameState;
+import Game.ScreenCoordinator;
 import SpriteFont.SpriteFont;
 import Utils.Colors;
 import java.awt.*;
@@ -24,8 +26,11 @@ public class GamePanel extends JPanel {
 
 	private boolean isGamePaused = false;
 	private SpriteFont pauseLabel;
+	private SpriteFont resumeOption;
+	private SpriteFont backToMenuOption;
+	private int pauseMenuSelection;
 	private KeyLocker keyLocker = new KeyLocker();
-	private final Key pauseKey = Key.P;
+	private final Key pauseKey = Key.ESC;
 	private Thread gameLoopProcess;
 
 	private Key showFPSKey = Key.G;
@@ -76,9 +81,9 @@ public class GamePanel extends JPanel {
 
 		screenManager = new ScreenManager();
 
-		pauseLabel = new SpriteFont("PAUSE", 365, 280, Engine.Config.DEFAULT_FONT, 24, Color.white);
-		pauseLabel.setOutlineColor(Color.black);
-		pauseLabel.setOutlineThickness(2.0f);
+		pauseLabel = new SpriteFont("PAUSE", 365, 280, Engine.Config.DEFAULT_FONT, 36, Color.white);
+		resumeOption = new SpriteFont("Resume", 0, 350, Engine.Config.DEFAULT_FONT, 28, Color.white);
+		backToMenuOption = new SpriteFont("Back to Menu", 0, 400, Engine.Config.DEFAULT_FONT, 28, Color.white);
 
 		fpsDisplayLabel = new SpriteFont("FPS", COUNTER_X, COUNTER_Y, Engine.Config.DEFAULT_FONT, 12, Color.white);
 		fpsDisplayLabel.setOutlineColor(Color.black);
@@ -149,6 +154,7 @@ public class GamePanel extends JPanel {
 	public void update() {
 		long updateStartNanos = System.nanoTime();
 		updatePauseState();
+		updatePauseMenuState();
 		updateShowFPSState();
 		updateHitboxesState();
 		
@@ -167,13 +173,107 @@ public class GamePanel extends JPanel {
 	}
 
 	private void updatePauseState() {
-		if (Keyboard.isKeyDown(pauseKey) && !keyLocker.isKeyLocked(pauseKey)) {
+		if (Keyboard.isKeyDown(pauseKey) && !keyLocker.isKeyLocked(pauseKey) && isGameplayScreen()) {
 			isGamePaused = !isGamePaused;
 			keyLocker.lockKey(pauseKey);
+			if (isGamePaused) {
+				pauseMenuSelection = 0;
+				lockPressedKeys(Key.UP, Key.W);
+				lockPressedKeys(Key.DOWN, Key.S);
+				if (Keyboard.isKeyDown(Key.SPACE)) {
+					keyLocker.lockKey(Key.SPACE);
+				}
+				if (Keyboard.isKeyDown(Key.ENTER)) {
+					keyLocker.lockKey(Key.ENTER);
+				}
+			}
 		}
 
 		if (Keyboard.isKeyUp(pauseKey)) {
 			keyLocker.unlockKey(pauseKey);
+		}
+	}
+
+	private boolean isGameplayScreen() {
+		if (!(screenManager.getCurrentScreen() instanceof ScreenCoordinator)) {
+			return false;
+		}
+
+		GameState gameState = ((ScreenCoordinator) screenManager.getCurrentScreen()).getGameState();
+		switch (gameState) {
+			case LEVEL:
+			case LEVEL1:
+			case LEVEL2:
+			case LEVEL3:
+			case LEVEL4:
+			case LEVEL5:
+			case LEVEL6:
+			case LEVEL7:
+			case LEVEL8:
+			case LEVEL9:
+			case GAMBLING_ROOM:
+			case BOSS_ROOM:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	private void updatePauseMenuState() {
+		if (!isGamePaused) {
+			return;
+		}
+
+		boolean upPressed = Keyboard.isKeyDown(Key.UP, Key.W);
+		boolean downPressed = Keyboard.isKeyDown(Key.DOWN, Key.S);
+		if (Keyboard.isKeyUp(Key.UP)) {
+			keyLocker.unlockKey(Key.UP);
+		}
+		if (Keyboard.isKeyUp(Key.W)) {
+			keyLocker.unlockKey(Key.W);
+		}
+		if (Keyboard.isKeyUp(Key.DOWN)) {
+			keyLocker.unlockKey(Key.DOWN);
+		}
+		if (Keyboard.isKeyUp(Key.S)) {
+			keyLocker.unlockKey(Key.S);
+		}
+
+		if (upPressed && !downPressed
+				&& !keyLocker.isKeyLocked(Key.UP) && !keyLocker.isKeyLocked(Key.W)) {
+			lockPressedKeys(Key.UP, Key.W);
+			pauseMenuSelection = 1 - pauseMenuSelection;
+		} else if (downPressed && !upPressed
+				&& !keyLocker.isKeyLocked(Key.DOWN) && !keyLocker.isKeyLocked(Key.S)) {
+			lockPressedKeys(Key.DOWN, Key.S);
+			pauseMenuSelection = 1 - pauseMenuSelection;
+		}
+
+		if (Keyboard.isKeyUp(Key.SPACE)) {
+			keyLocker.unlockKey(Key.SPACE);
+		}
+		if (Keyboard.isKeyUp(Key.ENTER)) {
+			keyLocker.unlockKey(Key.ENTER);
+		}
+		boolean confirmPressed = Keyboard.isKeyDown(Key.SPACE, Key.ENTER);
+		if (confirmPressed && !keyLocker.isKeyLocked(Key.SPACE)
+				&& !keyLocker.isKeyLocked(Key.ENTER)) {
+			lockPressedKeys(Key.SPACE, Key.ENTER);
+			if (pauseMenuSelection == 0) {
+				isGamePaused = false;
+			} else if (screenManager.getCurrentScreen() instanceof ScreenCoordinator) {
+				((ScreenCoordinator) screenManager.getCurrentScreen()).setGameState(GameState.MENU);
+				isGamePaused = false;
+			}
+		}
+	}
+
+	private void lockPressedKeys(Key firstKey, Key secondKey) {
+		if (Keyboard.isKeyDown(firstKey)) {
+			keyLocker.lockKey(firstKey);
+		}
+		if (Keyboard.isKeyDown(secondKey)) {
+			keyLocker.lockKey(secondKey);
 		}
 	}
 
@@ -227,8 +327,39 @@ public class GamePanel extends JPanel {
 
 		// if game is paused, draw pause gfx over Screen gfx
 		if (isGamePaused) {
-			pauseLabel.draw(graphicsHandler);
 			graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), new Color(0, 0, 0, 100));
+			FontMetrics pauseFontMetrics = graphicsHandler.getGraphics().getFontMetrics(pauseLabel.getFont());
+			pauseLabel.setX((ScreenManager.getScreenWidth()
+					- pauseFontMetrics.stringWidth(pauseLabel.getText())) / 2f);
+			pauseLabel.draw(graphicsHandler);
+
+			FontMetrics fontMetrics = graphicsHandler.getGraphics().getFontMetrics(resumeOption.getFont());
+			int resumeWidth = fontMetrics.stringWidth(resumeOption.getText());
+			int backToMenuWidth = fontMetrics.stringWidth(backToMenuOption.getText());
+			int selectedY = pauseMenuSelection == 0 ? 355 : 405;
+			int selectedWidth = pauseMenuSelection == 0 ? resumeWidth : backToMenuWidth;
+			if (pauseMenuSelection == 0) {
+				resumeOption.setColor(Color.white);
+				backToMenuOption.setColor(Color.lightGray);
+			} else {
+				resumeOption.setColor(Color.lightGray);
+				backToMenuOption.setColor(Color.white);
+			}
+
+			int resumeX = (ScreenManager.getScreenWidth() - resumeWidth) / 2;
+			int backToMenuX = (ScreenManager.getScreenWidth() - backToMenuWidth) / 2;
+			resumeOption.setX(resumeX);
+			backToMenuOption.setX(backToMenuX);
+			resumeOption.draw(graphicsHandler);
+			backToMenuOption.draw(graphicsHandler);
+			graphicsHandler.drawFilledRectangleWithBorder(
+					(ScreenManager.getScreenWidth() - selectedWidth) / 2 - 30,
+					selectedY,
+					20,
+					20,
+					Color.white,
+					Color.black,
+					2);
 		}
 
 		if (debugCountersEnabled) {

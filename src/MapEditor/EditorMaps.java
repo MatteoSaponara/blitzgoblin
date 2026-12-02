@@ -1,6 +1,7 @@
 package MapEditor;
 
 import Level.Map;
+import Maps.BossRoom;
 import Maps.GamblingRoom;
 import Maps.MatteosTestMap;
 import Maps.TestMap;
@@ -11,6 +12,7 @@ import Maps.level1;
 import Maps.level2;
 import Maps.level3;
 import Maps.level4;
+import Maps.level7;
 import java.util.ArrayList;
 
 public class EditorMaps {
@@ -25,7 +27,9 @@ public class EditorMaps {
             add("level2");
             add("level3");
             add("level4");
+            add("level7");
             add("GamblingRoom");
+            add("BossRoom");
         }};
     }
 
@@ -49,8 +53,12 @@ public class EditorMaps {
                 return new level3();
             case "level4":
                 return new level4();
+            case "level7":
+                return new level7();
             case "GamblingRoom":
                 return new GamblingRoom();
+            case "BossRoom":
+                return new BossRoom();
                 
             default:
                 throw new RuntimeException("Unrecognized map name");

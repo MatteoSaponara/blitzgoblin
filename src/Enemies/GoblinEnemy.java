@@ -17,7 +17,9 @@ import Utils.Point;
 import java.util.HashMap;
 
 public class GoblinEnemy extends Enemy implements IDamagable{
-    private float gravity = .5f;
+    private static final float GRAVITY = 0.8f;
+    private static final float TERMINAL_FALL_MOMENTUM = 10f;
+    private float fallMomentumY;
     private float movementSpeed;
     private float walkSpeed = 2f;
     private float chaseSpeed = 5f; // Speed of Goblin when the player is in its aggro range
@@ -27,7 +29,7 @@ public class GoblinEnemy extends Enemy implements IDamagable{
     private float aggroRadius = 210f; // 35x35 pixels is the size of a tile, so 175 pixels is about 5 tiles away from the player
     private boolean chasing = false;
     private boolean moving = true;
-    private int health = 8;
+    private int health = 80;
 
     public GoblinEnemy (Point location, int layer, int gamePlayLayerIN, Direction facingDirection) {
         // Change BugEnemy.png to GoblinEnemy.png when the sprite is ready
@@ -42,6 +44,7 @@ public class GoblinEnemy extends Enemy implements IDamagable{
         super.initialize();
         numgoblin++;
         facingDirection = startFacingDirection;
+        fallMomentumY = 0;
         if (facingDirection == Direction.RIGHT) {
             currentAnimationName = "WALK_RIGHT";
         } else if (facingDirection == Direction.LEFT) {
@@ -56,8 +59,10 @@ public class GoblinEnemy extends Enemy implements IDamagable{
         float moveAmountX = 0;
         float moveAmountY = 0;
 
-        // add gravity (if in air, this will cause bug to fall)
-        moveAmountY += gravity;
+        moveAmountY += GRAVITY + fallMomentumY;
+        if (airGroundState == AirGroundState.AIR && moveAmountY > 0) {
+            fallMomentumY = Math.min(fallMomentumY + GRAVITY, TERMINAL_FALL_MOMENTUM);
+        }
 
         chasing = inRange(player);
         float distanceX = (player.getX1() + player.getX2()) / 2f - (getX1() + getX2()) / 2f;
@@ -111,6 +116,7 @@ public class GoblinEnemy extends Enemy implements IDamagable{
         if (direction == Direction.DOWN) {
             if (hasCollided) {
                 airGroundState = AirGroundState.GROUND;
+                fallMomentumY = 0;
             } else {
                 airGroundState = AirGroundState.AIR;
             }

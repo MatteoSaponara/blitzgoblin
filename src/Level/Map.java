@@ -474,7 +474,7 @@ public abstract class Map {
                             ? MAX_DARKNESS_ALPHA
                             : Math.min(Math.max(0, distances[i] - 1) * DARKNESS_PER_TILE, MAX_DARKNESS_ALPHA);
                     //adjusting darkness value based on tile layer
-                    darkness -=  DARKNESS_PER_TILE*(numLayer-this.getCurrentGameplayLayer());
+                    darkness -=  (DARKNESS_PER_TILE*1.5f)*(numLayer-this.getCurrentGameplayLayer());
                     tile.setDarknessAlpha(darkness);
                 }
             }

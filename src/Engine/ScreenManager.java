@@ -23,6 +23,7 @@ public class ScreenManager {
         this.currentScreen = screen;
     }
 
+
     public void update() {
         currentScreen.update();
     }

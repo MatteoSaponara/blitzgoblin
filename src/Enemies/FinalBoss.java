@@ -1,204 +1,507 @@
 package Enemies;
 
 import Builders.FrameBuilder;
+import Engine.AudioManager;
+import Engine.Config;
+import Engine.GraphicsHandler;
 import Engine.ImageLoader;
+import EnhancedMapTiles.SlotMachineDisplay;
 import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
-import Interfaces.IArmored;
 import Level.Enemy;
-import Level.MapEntity;
 import Level.MapEntityStatus;
 import Level.Player;
-import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
-import Enemies.DeathAnimEnemies;
-import Enemies.GargoyleEnemy;
-import Enemies.GoblinEnemy;
-import Enemies.ArmoredEnemy;
-import Enemies.CoinMimicEnemy;
-import Enemies.FinalBossHand;
+import java.util.concurrent.ThreadLocalRandom;
 
-public class FinalBoss extends Enemy implements IDamagable{
+public class FinalBoss extends Enemy implements IDamagable {
+    public static final int MAX_HEALTH = 1000;
+    private static final int EXPLOSION_COLUMNS = 6;
+    private static final int EXPLOSION_FRAME_WIDTH = 72;
+    private static final int EXPLOSION_FRAME_HEIGHT = 106;
+    private static final int EXPLOSION_FRAME_COUNT = 18;
+    private static final int EXPLOSION_FRAME_DELAY = 3;
+    private static final int EXPLOSION_SPAWN_INTERVAL = 10;
+    private static final int FRAME_WIDTH = 141;
+    private static final int FRAME_HEIGHT = 206;
+    private static final float SPRITE_SCALE = 1.4f;
+    private static final int SLOT_MACHINE_FRAME_WIDTH = 134;
+    private static final int SLOT_MACHINE_FRAME_HEIGHT = 150;
+    private static final int SLOT_MACHINE_IDLE_FRAME_DELAY = 12;
+    private static final float FLOATING_GAP = 16f;
+    private static final int IDLE_FRAME_DELAY = 10;
+    private static final int TRANSITION_DELAY = 8;
+    private static final int HAND_SLIDE_DURATION = 30;
+    private static final float HAND_OVERLAP = 24f;
+    private static final float LEFT_HAND_EXTRA_OFFSET = 24f;
+    private static final float SLOT_MACHINE_BOUNDS_X = 100;
+    private static final float SLOT_MACHINE_BOUNDS_Y = 104;
+    private static final int SLOT_MACHINE_BOUNDS_WIDTH = 34;
+    private static final int SLOT_MACHINE_BOUNDS_HEIGHT = 34;
 
-    private int movementSpeed = 2; // Set the movement speed of the Final Boss
-    private Direction movementDirection; // Current movement direction of the Final Boss
-    private int health = 100; // Set the initial health of the Final Boss
-    private float aggroRadius = 210f; // The aggro radius of the Final Boss
-
-    // Chance thresholds for changing boss behavior
-    private float changeDirectionChance = 0.1f; // Chance to change direction randomly
-    private float attackChance = 0.05f; // Chance to do an attack
-
-
-    protected FinalBossState finalBossState; // Current state of the Final Boss
-    protected int transformTimer; // Timer for the transformation state of the Final Boss
-    private boolean isSpawningMinions = false; // Flag to indicate if the Final Boss is currently spawning minions
-    private float spawnMinionTimer; // Timer for when to spawn minions during the SPAWNING state SAWYER LOOK AT THIS
-    private FinalBossHand[] hands = new FinalBossHand[2]; // Array to hold the Final Boss's hands
+    private int movementSpeed = 2;
+    private Direction movementDirection;
+    private int health = MAX_HEALTH;
+    private float aggroRadius = 210f;
+    private float changeDirectionChance = 0.1f;
+    private float attackChance = 0.05f;
+    protected FinalBossState finalBossState;
+    private int transitionTimer;
+    private int handSlideTimer;
+    private int deathShakeFrame;
+    private int deathExplosionSpawnTimer;
+    private final BufferedImage[] deathExplosionFrames;
+    private final ArrayList<DeathExplosion> deathExplosions = new ArrayList<>();
+    private final ArrayList<Enemy> spawnedMinions = new ArrayList<>();
+    private FinalBossHand[] hands = new FinalBossHand[2];
+    private final SlotMachineDisplay spawnDisplay = SlotMachineDisplay.forEnemyPreviews();
+    private Player currentPlayer;
 
     public FinalBoss(Point location) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("FinalBoss.png"), 64, 64), "IDLE_LEFT");
-        this.movementDirection = Direction.LEFT; 
-        this.initialize();
+        super(location.x, location.y,
+                new SpriteSheet(ImageLoader.load("slotboss.png"), FRAME_WIDTH, FRAME_HEIGHT), "IDLE");
+        startPositionY += getDisplayHeight() - getSlotMachineDisplayHeight();
+        movementDirection = Direction.LEFT;
+        deathExplosionFrames = loadDeathExplosionFrames();
+        initialize();
     }
 
     @Override
     public void initialize() {
         super.initialize();
-        finalBossState = FinalBossState.IDLE; // Set the initial state of the Final Boss
-        movementSpeed = 2; // Set the movement speed of the Final Boss
-        movementDirection = Direction.LEFT; // Set the initial movement direction
-        for (Frame frame : animations.get("TRANSFORM")) {
-            transformTimer += frame.getDelay();
-        }
-        spawnMinionTimer = 100; // How long into the spawn animation before the minions are spawned
+        finalBossState = FinalBossState.IDLE;
+        currentAnimationName = "IDLE";
+        movementSpeed = 2;
+        movementDirection = Direction.LEFT;
+        transitionTimer = 0;
+        handSlideTimer = 0;
+        deathShakeFrame = 0;
+        deathExplosionSpawnTimer = 0;
+        deathExplosions.clear();
+        spawnedMinions.clear();
+        currentPlayer = null;
+        spawnDisplay.reset();
     }
 
-    @Override 
+    @Override
     public void update(Player player) {
+        currentPlayer = player;
+        if (finalBossState == FinalBossState.DEAD) {
+            return;
+        }
+
         if (finalBossState == FinalBossState.IDLE) {
             if (inRange(player)) {
-                finalBossState = FinalBossState.TRANSFORMING;
-                currentAnimationName = "TRANSFORM";
+                startTransformation();
             }
-            return; // If the Final Boss is dead, skip the update
+            super.update(player);
+            return;
         }
 
         if (finalBossState == FinalBossState.TRANSFORMING) {
-            transformTimer--;
-            if (transformTimer <= 0) {
-                finalBossState = FinalBossState.MOVING;
-                currentAnimationName = "MOVE_LEFT";
-                hands[0] = new FinalBossHand(new Point(getX() - 64, getY() - 32)); // Left hand
-                hands[1] = new FinalBossHand(new Point(getX() + 64, getY() - 32)); // Right hand
+            transitionTimer--;
+            if (transitionTimer <= 0) {
+                finalBossState = FinalBossState.HANDS_SLIDING;
+                currentAnimationName = getMovementAnimationName();
+                hands[0] = new FinalBossHand(new Point(getX(), getY()), ImageEffect.NONE);
+                hands[1] = new FinalBossHand(new Point(getX(), getY()), ImageEffect.FLIP_HORIZONTAL);
+                float centerX = getX() + (getWidth() - hands[0].getWidth()) / 2f;
+                float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
+                hands[0].setLocation(centerX, centerY);
+                hands[1].setLocation(centerX, centerY);
+                handSlideTimer = HAND_SLIDE_DURATION;
                 getMap().addEnemy(hands[0]);
                 getMap().addEnemy(hands[1]);
             }
-            return; // If the Final Boss is dead, skip the update
+            super.update(player);
+            return;
         }
 
-        float moveAmountX = 0; // Horizontal movement amount
-        
-        float distanceX = (player.getX1() + player.getX2()) / 2f - (getX1() + getX2()) / 2f; // Calculate the horizontal distance between the Final Boss and the player
-        
-        Direction playerDirection = distanceX > 0 ? Direction.RIGHT : Direction.LEFT; // Determine the direction of the player relative to the Final Boss
+        if (finalBossState == FinalBossState.HANDS_SLIDING) {
+            updateHandSlide();
+            super.update(player);
+            return;
+        }
 
-        float directionChance = changeDirectionChance; // Chance to change direction randomly
+        SlotMachineDisplay.Outcome rolledOutcome = spawnDisplay.update();
+        if (rolledOutcome != null) {
+            spawnMinion(rolledOutcome);
+        }
+        if (finalBossState == FinalBossState.SPAWNING && !spawnDisplay.hasOutcomeDisplay()) {
+            beginSpawnExit();
+        }
 
+        floatAbovePlayer(player);
+
+        if (finalBossState == FinalBossState.SPAWN_ENTERING) {
+            transitionTimer--;
+            if (transitionTimer <= 0) {
+                finalBossState = FinalBossState.SPAWNING;
+                currentAnimationName = "SPAWN";
+                spawnDisplay.startSpin();
+            }
+            super.update(player);
+            return;
+        }
+
+        if (finalBossState == FinalBossState.SPAWN_EXITING) {
+            transitionTimer--;
+            if (transitionTimer <= 0) {
+                finalBossState = FinalBossState.MOVING;
+                currentAnimationName = getMovementAnimationName();
+            }
+            super.update(player);
+            return;
+        }
+
+        float distanceX = (player.getX1() + player.getX2()) / 2f - (getX1() + getX2()) / 2f;
+        Direction playerDirection = distanceX > 0 ? Direction.RIGHT : Direction.LEFT;
+        float directionChance = changeDirectionChance;
         if (playerDirection != movementDirection) {
-           directionChance += 0.2f; // Increase chance to change direction if the player is in the opposite direction
+            directionChance += 0.2f;
         }
-
         if (Math.random() < directionChance) {
-            movementDirection = playerDirection; // Change direction towards the player
-            currentAnimationName = movementDirection == Direction.LEFT ? "MOVE_LEFT" : "MOVE_RIGHT"; // Update animation based on direction
+            movementDirection = playerDirection;
+            if (finalBossState == FinalBossState.MOVING) {
+                currentAnimationName = getMovementAnimationName();
+            }
         }
 
-        if (Math.random() < attackChance) {
-            finalBossState = FinalBossState.SPAWNING;
-            currentAnimationName = "SPAWN";
+        if (finalBossState == FinalBossState.MOVING && Math.random() < attackChance) {
+            finalBossState = FinalBossState.SPAWN_ENTERING;
+            currentAnimationName = "SPAWN_TRANSITION";
+            transitionTimer = TRANSITION_DELAY;
         }
 
         if (finalBossState == FinalBossState.MOVING) {
-            if (movementDirection == Direction.LEFT) {
-                moveAmountX -= movementSpeed; // Move left
-            } else {
-                moveAmountX += movementSpeed; // Move right
-            }
-            moveXHandleCollision(moveAmountX); // Handle horizontal movement and collision
+            float moveAmountX = movementDirection == Direction.LEFT ? -movementSpeed : movementSpeed;
+            moveXHandleCollision(moveAmountX);
             for (FinalBossHand hand : hands) {
                 if (hand != null) {
-                    hand.move(moveAmountX); // Move the hands along with the Final Boss
+                    hand.move(moveAmountX);
                 }
             }
         }
 
-        else if (finalBossState == FinalBossState.SPAWNING) {
-            // Handle spawning logic here
-            // For example, you might want to spawn minions or projectiles
-            if (!isSpawningMinions) {
-                spawnMinionTimer = 100; // Reset the timer
-                isSpawningMinions = true; // Set the flag to true to prevent continuous spawning
-            }
-            else {
-                spawnMinionTimer--;
-                if (spawnMinionTimer <= 0) {
-                    SpawnMinions(); // Call the method to spawn minions
-                    isSpawningMinions = false; // Reset the flag after spawning
-                    finalBossState = FinalBossState.MOVING; // Return to moving state after spawning
-                    currentAnimationName = movementDirection == Direction.LEFT ? "MOVE_LEFT" : "MOVE_RIGHT"; // Update animation based on direction
-                }
-            }
-        }
-        
         super.update(player);
     }
 
     @Override
     public HashMap<String, Frame[]> loadAnimations(SpriteSheet spriteSheet) {
-        return new HashMap<String, Frame[]>() {{
-            
-        }};
+        HashMap<String, Frame[]> animations = new HashMap<>();
+        animations.put("IDLE", createSlotMachineIdleFrames());
+        animations.put("MOVE_LEFT", createFrames(spriteSheet, 0, 3, IDLE_FRAME_DELAY, ImageEffect.NONE));
+        animations.put("MOVE_RIGHT", createFrames(spriteSheet, 0, 3, IDLE_FRAME_DELAY, ImageEffect.NONE));
+        animations.put("TRANSFORM", createFrames(spriteSheet, 3, 1, TRANSITION_DELAY, ImageEffect.NONE));
+        animations.put("SPAWN_TRANSITION", createFrames(spriteSheet, 3, 1, TRANSITION_DELAY, ImageEffect.NONE));
+        animations.put("SPAWN", createFrames(spriteSheet, 4, 3, IDLE_FRAME_DELAY, ImageEffect.NONE));
+        animations.put("DEAD", createFrames(spriteSheet, 3, 1, 0, ImageEffect.NONE));
+        return animations;
+    }
+
+    private Frame[] createFrames(SpriteSheet spriteSheet, int firstFrame, int frameCount,
+                                 int delay, ImageEffect imageEffect) {
+        Frame[] frames = new Frame[frameCount];
+        for (int i = 0; i < frameCount; i++) {
+            BufferedImage image = spriteSheet.getImage()
+                    .getSubimage((firstFrame + i) * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT);
+            frames[i] = new FrameBuilder(image, delay)
+                    .withScale(SPRITE_SCALE)
+                    .withImageEffect(imageEffect)
+                    .build();
+        }
+        return frames;
+    }
+
+    @Override
+    public void draw(GraphicsHandler graphicsHandler) {
+        if (finalBossState == FinalBossState.DEAD) {
+            drawShakingBoss(graphicsHandler);
+        } else {
+            super.draw(graphicsHandler);
+        }
+        if (!spawnDisplay.hasOutcomeDisplay()) {
+            return;
+        }
+
+        float cameraX = map == null ? 0 : map.getCamera().getX();
+        float cameraY = map == null ? 0 : map.getCamera().getY();
+        int screenX;
+        int screenY;
+        if (graphicsHandler.isPixelGridEnabled() && map != null) {
+            screenX = GraphicsHandler.toPixelGrid(getX())
+                    - GraphicsHandler.toPixelGrid(cameraX);
+            screenY = GraphicsHandler.toPixelGrid(getY())
+                    - GraphicsHandler.toPixelGrid(cameraY);
+        } else {
+            screenX = GraphicsHandler.toPixelGrid(Math.round(getX() - cameraX));
+            screenY = GraphicsHandler.toPixelGrid(Math.round(getY() - cameraY));
+        }
+        spawnDisplay.draw(graphicsHandler, screenX, screenY);
+    }
+
+    private void drawShakingBoss(GraphicsHandler graphicsHandler) {
+        float originalX = getX();
+        float originalY = getY();
+        int shakePhase = deathShakeFrame++ % 4;
+        float offsetX = shakePhase % 2 == 0 ? -4f : 4f;
+        float offsetY = shakePhase < 2 ? -2f : 2f;
+        setLocation(originalX + offsetX, originalY + offsetY);
+        try {
+            super.draw(graphicsHandler);
+            drawDeathExplosions(graphicsHandler);
+        } finally {
+            setLocation(originalX, originalY);
+        }
+    }
+
+    private BufferedImage[] loadDeathExplosionFrames() {
+        BufferedImage sheet = ImageLoader.load("explosion.png", Color.BLACK);
+        BufferedImage[] frames = new BufferedImage[EXPLOSION_FRAME_COUNT];
+        for (int frame = 0; frame < frames.length; frame++) {
+            int column = frame % EXPLOSION_COLUMNS;
+            int row = frame / EXPLOSION_COLUMNS;
+            frames[frame] = sheet.getSubimage(
+                    column * EXPLOSION_FRAME_WIDTH,
+                    row * EXPLOSION_FRAME_HEIGHT,
+                    EXPLOSION_FRAME_WIDTH,
+                    EXPLOSION_FRAME_HEIGHT);
+        }
+        return frames;
+    }
+
+    private void drawDeathExplosions(GraphicsHandler graphicsHandler) {
+        if (deathExplosionSpawnTimer++ % EXPLOSION_SPAWN_INTERVAL == 0) {
+            spawnDeathExplosion();
+        }
+
+        int cameraPixelX = map == null ? 0 : GraphicsHandler.toPixelGrid(map.getCamera().getX());
+        int cameraPixelY = map == null ? 0 : GraphicsHandler.toPixelGrid(map.getCamera().getY());
+        for (int i = deathExplosions.size() - 1; i >= 0; i--) {
+            DeathExplosion explosion = deathExplosions.get(i);
+            int frame = explosion.age / EXPLOSION_FRAME_DELAY;
+            if (frame >= deathExplosionFrames.length) {
+                deathExplosions.remove(i);
+                continue;
+            }
+
+            int x = GraphicsHandler.toPixelGrid(explosion.x) - cameraPixelX;
+            int y = GraphicsHandler.toPixelGrid(explosion.y) - cameraPixelY;
+            graphicsHandler.drawPixelImage(
+                    deathExplosionFrames[frame], x, y,
+                    x + EXPLOSION_FRAME_WIDTH, y + EXPLOSION_FRAME_HEIGHT, ImageEffect.NONE);
+            explosion.age++;
+        }
+    }
+
+    private void spawnDeathExplosion() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        float maxX = Math.max(0, getWidth() - EXPLOSION_FRAME_WIDTH * Config.PIXEL_SCALE);
+        float maxY = Math.max(0, getHeight() - EXPLOSION_FRAME_HEIGHT * Config.PIXEL_SCALE);
+        float x = getX() + random.nextFloat() * maxX;
+        float y = getY() + random.nextFloat() * maxY;
+        deathExplosions.add(new DeathExplosion(x, y));
+        AudioManager.getInstance().playSoundEffect("explosion.wav");
     }
 
     public int getHealth() {
         return health;
     }
 
+    public int getMaxHealth() {
+        return MAX_HEALTH;
+    }
+
+    public boolean hasTransformed() {
+        return finalBossState != FinalBossState.IDLE;
+    }
+
+    public static int getDisplayHeight() {
+        return Math.round(FRAME_HEIGHT * SPRITE_SCALE);
+    }
+
     public void takeDamage(int damage) {
+        if (damage > 0) {
+            startTransformation();
+        }
         health -= damage;
         if (health <= 0) {
             die();
         }
     }
 
+    @Override
+    public void PushObjectX(float xValue) {
+    }
+
+    @Override
+    public void PushObjectY(float yValue) {
+    }
+
     public void die() {
-        // Handle death logic here
-        // For example, you might want to play a death animation or remove the enemy from the game
+        if (finalBossState == FinalBossState.DEAD) {
+            return;
+        }
         System.out.println("Final Boss has been defeated!");
+        if (currentPlayer != null) {
+            currentPlayer.setInvincible(true);
+        }
+        for (Enemy minion : spawnedMinions) {
+            minion.setMapEntityStatus(MapEntityStatus.REMOVED);
+        }
         for (FinalBossHand hand : hands) {
             if (hand != null) {
-                hand.die(); // Remove the hands when the Final Boss dies
+                hand.die();
             }
         }
-        finalBossState = FinalBossState.DEAD; // Set the state to DEAD
-        currentAnimationName = "DEAD"; // Set the animation to DEAD
+        finalBossState = FinalBossState.DEAD;
+        deathExplosionSpawnTimer = 0;
+        deathExplosions.clear();
+        setCurrentAnimationName("DEAD");
+    }
+
+    public void removeSpawnedMinions() {
+        if (map != null) {
+            map.getEnemies().removeAll(spawnedMinions);
+            map.getActiveEnemies().removeAll(spawnedMinions);
+        }
+        spawnedMinions.clear();
     }
 
     private boolean inRange(Player player) {
         float pX = player.getX();
         float pY = player.getY();
-        if (Math.pow((pX - this.getX()),2) + Math.pow((pY - this.getY()),2) <= Math.pow(aggroRadius,2)) {
-            return true;
-        }
-        return false;
+        return Math.pow(pX - getX(), 2) + Math.pow(pY - getY(), 2) <= Math.pow(aggroRadius, 2);
     }
 
-    private void SpawnMinions() {
-        // Example logic to spawn minions
-        // You can customize this method to spawn different types of enemies
-        double spawnRoll = Math.random();
-        if (spawnRoll < 0.33) {
-            getMap().addEnemy(new GoblinEnemy(new Point(getX(), getY()), map.getCurrentGameplayLayer(), map.getCurrentGameplayLayer(), Direction.LEFT));
-        } else if (spawnRoll < 0.66) {
-            getMap().addEnemy(new GargoyleEnemy(new Point(getX(), getY()), Direction.LEFT));
-        } else if (spawnRoll < 0.9) {
-            getMap().addEnemy(new ArmoredEnemy(new Point(getX(), getY()), Direction.LEFT));
-        } else {
-            getMap().addEnemy(new CoinMimicEnemy(new Point(getX(), getY()), Direction.LEFT));
+    private void startTransformation() {
+        if (finalBossState != FinalBossState.IDLE) {
+            return;
         }
+
+        finalBossState = FinalBossState.TRANSFORMING;
+        currentAnimationName = "TRANSFORM";
+        transitionTimer = TRANSITION_DELAY;
+        setY(getY() - (getDisplayHeight() - getSlotMachineDisplayHeight()));
+    }
+
+    private Frame[] createSlotMachineIdleFrames() {
+        SpriteSheet spriteSheet = new SpriteSheet(
+                ImageLoader.load("slotMachine.png"), SLOT_MACHINE_FRAME_WIDTH, SLOT_MACHINE_FRAME_HEIGHT);
+        Frame[] frames = new Frame[3];
+        for (int i = 0; i < frames.length; i++) {
+            frames[i] = new FrameBuilder(
+                    spriteSheet.getImage().getSubimage(
+                            i * SLOT_MACHINE_FRAME_WIDTH, 0, SLOT_MACHINE_FRAME_WIDTH, SLOT_MACHINE_FRAME_HEIGHT),
+                    SLOT_MACHINE_IDLE_FRAME_DELAY)
+                    .withScale(SPRITE_SCALE)
+                    .withBounds(SLOT_MACHINE_BOUNDS_X, SLOT_MACHINE_BOUNDS_Y,
+                            SLOT_MACHINE_BOUNDS_WIDTH, SLOT_MACHINE_BOUNDS_HEIGHT)
+                    .build();
+        }
+        return frames;
+    }
+
+    private static int getSlotMachineDisplayHeight() {
+        return Math.round(SLOT_MACHINE_FRAME_HEIGHT * SPRITE_SCALE);
+    }
+
+    private void floatAbovePlayer(Player player) {
+        float targetY = player.getY() - getHeight() - FLOATING_GAP;
+        float distanceY = targetY - getY();
+        if (Math.abs(distanceY) < 0.01f) {
+            return;
+        }
+
+        float previousY = getY();
+        float moveAmountY = Math.signum(distanceY) * Math.min(movementSpeed, Math.abs(distanceY));
+        moveYHandleCollision(moveAmountY);
+        float actualMoveAmountY = getY() - previousY;
+        for (FinalBossHand hand : hands) {
+            if (hand != null) {
+                hand.moveY(actualMoveAmountY);
+            }
+        }
+    }
+
+    private void beginSpawnExit() {
+        finalBossState = FinalBossState.SPAWN_EXITING;
+        currentAnimationName = "SPAWN_TRANSITION";
+        transitionTimer = TRANSITION_DELAY;
+    }
+
+    private void updateHandSlide() {
+        handSlideTimer--;
+        float progress = 1f - Math.max(0, handSlideTimer) / (float) HAND_SLIDE_DURATION;
+        float easedProgress = progress * progress * (3f - 2f * progress);
+        float centerX = getX() + (getWidth() - hands[0].getWidth()) / 2f;
+        float centerY = getY() + (getHeight() - hands[0].getHeight()) / 2f;
+        float targetY = centerY;
+        float leftTargetX = getX() - hands[0].getWidth() + HAND_OVERLAP - LEFT_HAND_EXTRA_OFFSET;
+        float rightTargetX = getX() + getWidth() - HAND_OVERLAP;
+
+        hands[0].setLocation(centerX + (leftTargetX - centerX) * easedProgress, targetY);
+        hands[1].setLocation(centerX + (rightTargetX - centerX) * easedProgress, targetY);
+        if (handSlideTimer <= 0) {
+            finalBossState = FinalBossState.MOVING;
+        }
+    }
+
+    private void spawnMinion(SlotMachineDisplay.Outcome outcome) {
+        Point spawnLocation = new Point(getX(), getY() + 275);
+        switch (outcome) {
+            case GOBLIN:
+                addSpawnedMinion(new GoblinEnemy(spawnLocation, map.getCurrentGameplayLayer(), map.getCurrentGameplayLayer(), Direction.LEFT));
+                break;
+            case GARGOYLE:
+                addSpawnedMinion(new GargoyleEnemy(spawnLocation, Direction.LEFT));
+                break;
+            case ARMORED:
+                addSpawnedMinion(new ArmoredEnemy(spawnLocation, Direction.LEFT));
+                break;
+            case COIN_MIMIC:
+                addSpawnedMinion(new CoinMimicEnemy(spawnLocation, Direction.LEFT));
+                break;
+            default:
+                throw new IllegalStateException("Unsupported boss roll outcome: " + outcome);
+        }
+    }
+
+    private void addSpawnedMinion(Enemy minion) {
+        spawnedMinions.add(minion);
+        getMap().addEnemy(minion);
+    }
+
+    private String getMovementAnimationName() {
+        return movementDirection == Direction.LEFT ? "MOVE_LEFT" : "MOVE_RIGHT";
     }
 
     public enum FinalBossState {
         IDLE,
         TRANSFORMING,
+        HANDS_SLIDING,
         MOVING,
+        SPAWN_ENTERING,
         SPAWNING,
-
+        SPAWN_EXITING,
         DEAD
+    }
+
+    private static class DeathExplosion {
+        private final float x;
+        private final float y;
+        private int age;
+
+        private DeathExplosion(float x, float y) {
+            this.x = x;
+            this.y = y;
+        }
     }
 }

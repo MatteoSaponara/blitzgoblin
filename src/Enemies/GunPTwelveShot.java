@@ -4,6 +4,7 @@ import Builders.FrameBuilder;
 import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
+import Interfaces.IBullet;
 import Interfaces.IDamagable;
 import Interfaces.IArmored;
 import Level.Enemy;
@@ -14,7 +15,7 @@ import Utils.Direction;
 import Utils.Point;
 import java.util.HashMap;
 
-public class GunPTwelveShot extends Enemy {
+public class GunPTwelveShot extends Enemy implements IBullet {
     private float movementSpeed;
     private float distanceTraveled;
     private float maxDistance;
@@ -63,7 +64,7 @@ public class GunPTwelveShot extends Enemy {
                     && this.intersects(enemy)) {
                 if (enemy instanceof IDamagable) {
                     if(!(enemy instanceof IArmored)) {
-                        ((IDamagable) enemy).takeDamage(1);
+                        ((IDamagable) enemy).takeDamage(player.getTwelveAmmoDamage());
                         this.mapEntityStatus = MapEntityStatus.REMOVED;
                     }
                     if(player.hasShotgun() && !(enemy instanceof Turret || enemy instanceof Lever)){ //applying projectile force to enemy
