@@ -16,6 +16,7 @@ public final class SlotMachineDisplay {
     private static final int SPIN_DURATION = Config.TARGET_FPS;
     private static final int BOSS_SPIN_DURATION = Math.max(1, Config.TARGET_FPS / 2);
     private static final int RESULT_DISPLAY_DURATION = Config.TARGET_FPS * 2;
+    private static final int BOSS_RESULT_DISPLAY_DURATION = Config.TARGET_FPS * 3 / 2;
     private static final int FLICKER_INTERVAL = 3;
     private static final int COIN_FRAME_DURATION = 12;
     private static final int COIN_X = 31;
@@ -121,21 +122,25 @@ public final class SlotMachineDisplay {
     private final Outcome[] outcomes;
     private final boolean showCost;
     private final int spinDuration;
+    private final int resultDisplayDuration;
     private final int outcomeX;
     private final int outcomeY;
     private final int outcomeWidth;
     private final int outcomeHeight;
 
     public SlotMachineDisplay() {
-        this(SLOT_MACHINE_OUTCOMES, true, SPIN_DURATION, HEART_X, HEART_Y, HEART_SIZE, HEART_SIZE);
+        this(SLOT_MACHINE_OUTCOMES, true, SPIN_DURATION, RESULT_DISPLAY_DURATION,
+                HEART_X, HEART_Y, HEART_SIZE, HEART_SIZE);
     }
 
     private SlotMachineDisplay(Outcome[] outcomes, boolean showCost,
-                               int spinDuration, int outcomeX, int outcomeY,
+                               int spinDuration, int resultDisplayDuration,
+                               int outcomeX, int outcomeY,
                                int outcomeWidth, int outcomeHeight) {
         this.outcomes = outcomes;
         this.showCost = showCost;
         this.spinDuration = spinDuration;
+        this.resultDisplayDuration = resultDisplayDuration;
         this.outcomeX = outcomeX;
         this.outcomeY = outcomeY;
         this.outcomeWidth = outcomeWidth;
@@ -144,6 +149,7 @@ public final class SlotMachineDisplay {
 
     public static SlotMachineDisplay forEnemyPreviews() {
         return new SlotMachineDisplay(ENEMY_OUTCOMES, false, BOSS_SPIN_DURATION,
+                BOSS_RESULT_DISPLAY_DURATION,
                 BOSS_PREVIEW_X, BOSS_PREVIEW_Y, BOSS_PREVIEW_WIDTH, BOSS_PREVIEW_HEIGHT);
     }
 
@@ -186,7 +192,7 @@ public final class SlotMachineDisplay {
             if (resultFramePending) {
                 resultFramePending = false;
             }
-            if (++resultTicks >= RESULT_DISPLAY_DURATION) {
+            if (++resultTicks >= resultDisplayDuration) {
                 state = State.COST;
             }
         }

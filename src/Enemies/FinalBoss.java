@@ -358,6 +358,8 @@ public class FinalBoss extends Enemy implements IDamagable {
 
     public void takeDamage(int damage) {
         if (damage > 0) {
+            AudioManager.getInstance().playSoundEffect("target.wav");
+            playHurtSound();
             startDamageFlash();
             if (hands[0] == null) {
                 pendingHandDamageFlash = true;
@@ -385,6 +387,7 @@ public class FinalBoss extends Enemy implements IDamagable {
         if (finalBossState == FinalBossState.DEAD) {
             return;
         }
+        AudioManager.getInstance().stopMusic();
         System.out.println("Final Boss has been defeated!");
         if (currentPlayer != null) {
             currentPlayer.setInvincible(true);

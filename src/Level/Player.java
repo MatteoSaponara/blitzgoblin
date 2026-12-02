@@ -1019,9 +1019,19 @@ public abstract class Player extends GameObject
     @Override
     public void onEndCollisionCheckX(boolean hasCollided, Direction direction, MapEntity entityCollidedWith)
     {
-        if(hasCollided)
+        if (hasCollided)
         {
             velocityX = 0;
+        }
+
+        if (levelState == LevelState.RUNNING && map != null)
+        {
+            float maxX = Math.max(0, map.getEndBoundX() - getWidth());
+            if (getX() < 0 || getX() > maxX)
+            {
+                setX(Math.max(0, Math.min(getX(), maxX)));
+                velocityX = 0;
+            }
         }
     }
 

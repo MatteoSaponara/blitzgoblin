@@ -1,6 +1,7 @@
 package EnhancedMapTiles;
 
 import Builders.FrameBuilder;
+import Engine.AudioManager;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
 import Enemies.GunPCannonBall;
@@ -84,6 +85,7 @@ public class SlotMachine extends EnhancedMapTile {
 
         if (hitByShot) {
             setCurrentAnimationName(SHOT_ANIMATION);
+            AudioManager.getInstance().playSoundEffect("target.wav");
         }
 
         if (hitByShot && display.canGamble() && player.getCoins() > 0) {
