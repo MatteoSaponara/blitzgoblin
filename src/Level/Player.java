@@ -680,6 +680,7 @@ public abstract class Player extends GameObject
             if (health <= 0)
             {
                 health = 0;
+                temporaryHearts = 0;
                 levelState = LevelState.PLAYER_DEAD;
             }
         }
@@ -1030,8 +1031,7 @@ public abstract class Player extends GameObject
         if (!isInvincible && invincibilityTimer <= 0)
         {
             if (damage > 0 && temporaryHearts > 0) {
-				temporaryHearts--;
-			} else {
+				temporaryHearts = Math.max(0, temporaryHearts - damage);			} else {
 				health = Math.max(0, health - damage);
 			}
 			
@@ -1044,6 +1044,7 @@ public abstract class Player extends GameObject
             }
             if (health == 0)
             {
+				temporaryHearts = 0;
                 levelState = LevelState.PLAYER_DEAD;
             }
         }
@@ -1078,6 +1079,7 @@ public abstract class Player extends GameObject
                 if (health <= 0)
                 {
                     health = 0;
+                    temporaryHearts = 0;
                     levelState = LevelState.PLAYER_DEAD;
                 }
             }
@@ -1105,6 +1107,7 @@ public abstract class Player extends GameObject
 
     public void killPlayer() {
         if (!isInvincible) {
+			temporaryHearts = 0;
             levelState = LevelState.PLAYER_DEAD;
         }
     }

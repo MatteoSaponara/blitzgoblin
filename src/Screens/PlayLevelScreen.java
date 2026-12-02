@@ -79,6 +79,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         player.setMaxHealth(maxHealth);
         player.setPlayerHealth(maxHealth);
         player.setTemporaryHearts(screenCoordinator.getBonustemporaryHearts());
+        player.increaseSingleAmmoDamage(screenCoordinator.getSingleAmmoDamage() - player.getSingleAmmoDamage());
+		player.increaseTwelveAmmoDamage(screenCoordinator.getTwelveAmmoDamage() - player.getTwelveAmmoDamage());
+		player.increaseCannonAmmoDamage(screenCoordinator.getCannonAmmoDamage() - player.getCannonAmmoDamage());
    
         if (map instanceof GamblingRoom || map instanceof BossRoom) {
             player.pickupShotgun();
@@ -116,6 +119,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
                     levelClearedScreen.update();
                     screenTimer--;
                     if (screenTimer <= 0) {
+						screenCoordinator.setSingleAmmoDamage(player.getSingleAmmoDamage());
+						screenCoordinator.setTwelveAmmoDamage(player.getTwelveAmmoDamage());
+						screenCoordinator.setCannonAmmoDamage(player.getCannonAmmoDamage());
                         screenCoordinator.advanceLevel(player.getCoins(), player.getMaxHealth(), player.getTemporaryHearts());
 					}
 				}
@@ -211,6 +217,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
 
     @Override
     public void onDeath() {
+		screenCoordinator.resetTemporaryHearts();
         resetLevel();
     }
 
@@ -218,6 +225,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
 		map.reset();
         initialize();
     }
+
 
     // This enum represents the different states this screen can be in
     private enum PlayLevelScreenState {

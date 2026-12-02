@@ -25,6 +25,7 @@ import Tilesets.CommonTileset;
 import Utils.Direction;
 import java.util.ArrayList;
 import Engine.AudioManager;
+import EnhancedMapTiles.InvisWall;
 
 
 
@@ -320,9 +321,16 @@ public class level3 extends Map {
         
         Coin coin11 = new Coin(getMapTile(58, 19).getLocation());
         enhancedMapTiles.add(coin11);
-
-
-
+        
+        InvisWall invisWall = new InvisWall(getMapTile(0, 6).getLocation());
+		enhancedMapTiles.add(invisWall);
+		InvisWall invisWall2 = new InvisWall(getMapTile(0, 5).getLocation());
+		enhancedMapTiles.add(invisWall2);
+		InvisWall invisWall3 = new InvisWall(getMapTile(0, 4).getLocation());
+		enhancedMapTiles.add(invisWall3);
+		InvisWall invisWall4 = new InvisWall(getMapTile(0, 7).getLocation());
+		enhancedMapTiles.add(invisWall4);
+        
         return enhancedMapTiles;
     }
 

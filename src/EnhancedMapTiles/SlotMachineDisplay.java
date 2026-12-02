@@ -40,7 +40,9 @@ public final class SlotMachineDisplay {
             ImageLoader.loadSubImage("ammo12shot.png", 0, 0, 28, 24);
     private static final BufferedImage GPC_ICON =
             ImageLoader.loadSubImage("ammocannon.png", 0, 0, 28, 24);
-    private static final Outcome[] OUTCOMES = Outcome.values();
+    private static final BufferedImage COIN_ICON =
+			ImageLoader.loadSubImage("hudcoin.png", 0, 0, 26, 30);
+ 
 
     private static final BufferedImage GOBLIN_ICON =
             ImageLoader.loadSubImage("enemygoblin.png", 0, 0, 48, 52);
@@ -49,7 +51,7 @@ public final class SlotMachineDisplay {
     private static final BufferedImage COIN_MIMIC_ICON =
             ImageLoader.loadSubImage("fakecoin.png", 0, 0, 38, 43);
     private static final Outcome[] SLOT_MACHINE_OUTCOMES = {
-            Outcome.NOTHING, Outcome.EXTRA_HEART
+            Outcome.NOTHING, Outcome.EXTRA_HEART, Outcome.SINGLE_DAMAGE,Outcome.TWELVE_DAMAGE, Outcome.CANNON_DAMAGE, Outcome.TEMPORARY_HEART, Outcome.COINS
     };
     private static final Outcome[] ENEMY_OUTCOMES = {
             Outcome.GOBLIN, Outcome.GARGOYLE, Outcome.ARMORED, Outcome.COIN_MIMIC
@@ -87,6 +89,20 @@ public final class SlotMachineDisplay {
                 player.setPlayerHealth(player.getHealth() + 1);
             }
         },
+        
+         TEMPORARY_HEART(HEARTT_ICON, 4) {
+            @Override
+            void award(Player player) {
+                player.addTemporaryHeart();
+            }
+        },
+        
+        COINS(COIN_ICON, 2) {
+			@Override
+			void award(Player player) {
+				player.setCoins(player.getCoins() + 2);
+			}
+		},
 
         GOBLIN(GOBLIN_ICON, 33),
         GARGOYLE(GARGOYLE_ICON, 33),

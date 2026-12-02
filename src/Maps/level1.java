@@ -10,6 +10,7 @@ import EnhancedMapTiles.Coin;
 import EnhancedMapTiles.EndLevelBox;
 import EnhancedMapTiles.HorizontalMovingPlatform;
 import EnhancedMapTiles.SingleAmmo;
+import EnhancedMapTiles.InvisWall;
 import GameObject.Rectangle;
 import Level.*;
 import Tilesets.CommonTileset;
@@ -197,6 +198,12 @@ public class level1 extends Map {
 //        enhancedMapTiles.add(coin12);
 //        Coin coin13 = new Coin(getMapTile(57, 18).getLocation());
 //        enhancedMapTiles.add(coin13);
+		InvisWall invisWall = new InvisWall(getMapTile(0, 24).getLocation());
+		enhancedMapTiles.add(invisWall);
+		InvisWall invisWall2 = new InvisWall(getMapTile(0, 23).getLocation());
+		enhancedMapTiles.add(invisWall2);
+		InvisWall invisWall3 = new InvisWall(getMapTile(0, 22).getLocation());
+		enhancedMapTiles.add(invisWall3);
         return enhancedMapTiles;
     }
 

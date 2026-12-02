@@ -20,6 +20,7 @@ import Utils.Direction;
 import Utils.Point;
 import java.util.ArrayList;
 import Engine.AudioManager;
+import EnhancedMapTiles.InvisWall;
 
 
 
@@ -393,7 +394,12 @@ public class level2 extends Map {
             }
         }
         
-        
+        InvisWall invisWall = new InvisWall(getMapTile(0, 7).getLocation());
+		enhancedMapTiles.add(invisWall);
+		InvisWall invisWall2 = new InvisWall(getMapTile(0, 6).getLocation());
+		enhancedMapTiles.add(invisWall2);
+		InvisWall invisWall3 = new InvisWall(getMapTile(0, 5).getLocation());
+		enhancedMapTiles.add(invisWall3);
         return enhancedMapTiles;
     }
 

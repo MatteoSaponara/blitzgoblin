@@ -36,6 +36,9 @@ public class ScreenCoordinator extends Screen {
 	protected int coinsCollected = 0;
 	protected int bonusHearts = 0;
 	protected int BonustemporaryHearts = 0;
+	protected int singleAmmoDamage = 50;
+	protected int twelveAmmoDamage = 10;
+	protected int cannonAmmoDamage = 200;
 
 	public GameState getGameState() {
 		return gameState;
@@ -50,6 +53,34 @@ public class ScreenCoordinator extends Screen {
 	}
 	public int getBonustemporaryHearts() {
 		return BonustemporaryHearts;
+	}
+	
+    public void resetTemporaryHearts() {
+		BonustemporaryHearts = 0;
+	}
+	
+	public int getSingleAmmoDamage() {
+		return singleAmmoDamage;
+	}
+
+	public void setSingleAmmoDamage(int damage) {
+		singleAmmoDamage = damage;
+	}
+
+	public int getTwelveAmmoDamage() {
+		return twelveAmmoDamage;
+	}
+
+	public void setTwelveAmmoDamage(int damage) {
+		twelveAmmoDamage = damage;
+	}
+
+	public int getCannonAmmoDamage() {
+		return cannonAmmoDamage;
+	}
+
+	public void setCannonAmmoDamage(int damage) {
+		cannonAmmoDamage = damage;
 	}
 
 	public void startNewGame(GameState gameState) {
@@ -78,6 +109,10 @@ public class ScreenCoordinator extends Screen {
 		}
 		coinsCollected = 0;
 		bonusHearts = 0;
+		BonustemporaryHearts = 0;
+		singleAmmoDamage = 50;
+		twelveAmmoDamage = 10;
+		cannonAmmoDamage = 200;
 		setGameState(gameState);
 	}
 
