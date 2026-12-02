@@ -41,11 +41,10 @@ public class TestMap extends Map {
         enemies.add(spawnEnemy(GoblinEnemy.class, 28, 25, Direction.LEFT));
         enemies.add(spawnEnemy(GoblinEnemy.class, 35, 16, Direction.RIGHT));
         enemies.add(spawnEnemy(GoblinEnemy.class, 42, 26, Direction.RIGHT));
-        enemies.add(spawnEnemy(BugEnemy.class, 13, 15, Direction.LEFT));
         enemies.add(spawnEnemy(Turret.class, 23, 23, Direction.LEFT));
         enemies.add(spawnEnemy(Turret.class, 12, 10, Direction.LEFT));
         enemies.add(spawnEnemy(HeroEnemy.class, 63, 19, Direction.LEFT));
-        enemies.add(spawnEnemy(CoinMimicEnemy.class, 20, 23, Direction.LEFT));
+        enemies.add(spawnEnemy(CoinMimicEnemy.class, 4, 17, Direction.LEFT));
         enemies.add(spawnEnemy(GhostWalrus.class, 13, 20, Direction.LEFT));
         /*GoblinEnemy goblinEnemy1 = new GoblinEnemy(getMapTile(35, 16).getLocation().subtractY(25), Direction.RIGHT);
         enemies.add(goblinEnemy1);
