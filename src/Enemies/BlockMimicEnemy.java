@@ -246,7 +246,15 @@ public class BlockMimicEnemy extends Enemy implements IDamagable {
     @Override
     public void touchedPlayer(Player player) {
 		AudioManager.getInstance().playSoundEffect("wega-jumpscare.wav");
-        GamePanel.triggerBlockMimicJumpscare();
+		String jumpscareFileName = "MimicBlockJumpScare.png";
+		if (map.getTileset() instanceof DungeonTileset) {
+			jumpscareFileName = "MimicBlockJumpScare2.png";
+		} else if (map.getTileset() instanceof HellTileset) {
+			jumpscareFileName = "MimicBlockJumpScare3.png";
+		}
+
+		GamePanel.triggerBlockMimicJumpscare(jumpscareFileName);
+
         player.killPlayer();
         this.mapEntityStatus = MapEntityStatus.REMOVED;
     }

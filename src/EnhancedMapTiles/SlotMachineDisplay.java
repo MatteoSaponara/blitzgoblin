@@ -39,7 +39,7 @@ public final class SlotMachineDisplay {
     private static final BufferedImage HEARTT_ICON =
             ImageLoader.loadSubImage("heartG2.png", 0, 0, 30, 30);
     private static final BufferedImage GPOne_ICON =
-            ImageLoader.loadSubImage("SingleAmmo.png", 0, 0, 12, 12);
+            ImageLoader.loadSubImage("ammoSingleShot.png", 0, 0, 28, 24);
     private static final BufferedImage GPTW_ICON =
             ImageLoader.loadSubImage("ammo12shot.png", 0, 0, 28, 24);
     private static final BufferedImage GPC_ICON =

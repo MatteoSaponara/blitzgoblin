@@ -107,9 +107,9 @@ public class GamePanel extends JPanel {
 		}
 	}
 	
-	public static void triggerBlockMimicJumpscare() {
+	public static void triggerBlockMimicJumpscare(String imageFileName) {
     if (jumpscareTimer == 0) {
-        jumpscareImage = ImageLoader.load("MimicBlockJumpScare.png");
+        jumpscareImage = ImageLoader.load(imageFileName);
         jumpscareTimer = JUMPSCARE_DURATION;
 		}
 	}

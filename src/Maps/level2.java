@@ -22,6 +22,9 @@ import Utils.Point;
 import java.util.ArrayList;
 import Engine.AudioManager;
 import EnhancedMapTiles.InvisWall;
+import NPCs.AmmoSign;
+
+
 
 
 
@@ -399,6 +402,8 @@ public class level2 extends Map {
     public ArrayList<NPC> loadNPCs() {
         ArrayList<NPC> npcs = new ArrayList<>();
 
+        AmmoSign ammoSign = new AmmoSign(getMapTile(49, 4).getLocation().subtractY(13));
+        npcs.add(ammoSign);
         //Walrus walrus = new Walrus(getMapTile(23, 14).getLocation().subtractY(13));
         //npcs.add(walrus);
 

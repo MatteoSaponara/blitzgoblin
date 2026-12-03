@@ -10,6 +10,7 @@ import Level.NPC;
 import Tilesets.GamblingTileset;
 import java.util.ArrayList;
 import EnhancedMapTiles.InvisWall;
+import NPCs.GamblingSign;
 
 public class GamblingRoom extends Map {
 
@@ -78,6 +79,10 @@ public class GamblingRoom extends Map {
 
     @Override
     public ArrayList<NPC> loadNPCs() {
-        return new ArrayList<>();
+        ArrayList<NPC> npcs = new ArrayList<>();
+        GamblingSign gamblingSign = new GamblingSign(getMapTile(5, 10).getLocation().subtractY(13));
+                npcs.add(gamblingSign);
+
+        return npcs;
     }
 }
