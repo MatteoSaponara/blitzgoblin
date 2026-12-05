@@ -9,7 +9,6 @@ import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
 import Level.Player;
-import Level.Shotgun;
 
 import java.util.HashMap;
 

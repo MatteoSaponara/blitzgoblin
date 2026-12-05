@@ -1,17 +1,7 @@
 package Level;
 
-import Enemies.FinalBoss;
-import Enemies.GunPCannonBall;
-import Enemies.GunPOne;
-import Enemies.GunPTwelveShot;
-import Enemies.Turret;
-import Engine.AudioManager;
-import Engine.GraphicsHandler;
-import Engine.ImageLoader;
-import Engine.Key;
-import Engine.KeyLocker;
-import Engine.Keyboard;
-import Engine.Mouse;
+import Enemies.*;
+import Engine.*;
 import GameObject.GameObject;
 import GameObject.PhysicsParticle;
 import GameObject.Rectangle;
@@ -21,7 +11,8 @@ import Tilesets.HellTileset;
 import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
-import java.awt.Color;
+
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -63,6 +54,7 @@ public abstract class Player extends GameObject
     protected float jumpCutForce = 0;
     protected boolean jumpControlled = false; // true while a rise was started by the jump key (recoil boosts don't count)
     private boolean waterJump;
+    private boolean groundJumpRequested;
 
     // holding the crouch key lets the player fall through jump-through platforms (plus a few ticks after release)
     private static final int PLATFORM_DROP_TICKS = 5;
@@ -381,6 +373,7 @@ public abstract class Player extends GameObject
     private void startJump()
     {
         jumpKeyLocked = true;
+        groundJumpRequested = airGroundState == AirGroundState.GROUND;
         playerState = PlayerState.JUMPING;
         AudioManager.getInstance().playSoundEffect("jump.wav");
         waterJump = touchingWater;
@@ -408,8 +401,10 @@ public abstract class Player extends GameObject
     {
         float effectiveAcceleration = touchingWater ? acceleration * WATER_MOVEMENT_MULTIPLIER : acceleration;
         // if last frame player was on ground and this frame player is still on ground, the jump needs to be setup
-        if (previousAirGroundState == AirGroundState.GROUND && airGroundState == AirGroundState.GROUND)
+        if (airGroundState == AirGroundState.GROUND
+                && (previousAirGroundState == AirGroundState.GROUND || groundJumpRequested))
         {
+            groundJumpRequested = false;
 
             // sets animation to a JUMP animation based on which way player is facing
             currentAnimationName = facingDirection == Direction.RIGHT ? "JUMP_RIGHT" : "JUMP_LEFT";
@@ -659,28 +654,15 @@ public abstract class Player extends GameObject
             attackTimer = ATTACK_DURATION;
             HasHitEnemy = false;
             
-            float cameraX = map.getCamera().getX();
-		    float cameraY = map.getCamera().getY();
-
-			float mouseX = Mouse.getGameMouseX()  + cameraX;
-			float mouseY = Mouse.getGameMouseY() + cameraY;
-	
-			float spawnX;
-			boolean shotFired = false;
-
-			if (facingDirection == Direction.RIGHT)
-			{
-			spawnX = getX() + getWidth() + 70;
-			} else {
-			spawnX = getX() - 70;
-		    }
+            boolean shotFired = false;
             if(playerCanShootShotgun()) {
                 getShotgun().updateLastFiredGunAimAngle();
+                Point aimTarget = getShotgun().getAimTargetPosition();
                 switch (ammoMode) {
                     case "single":
                         if (hasSingleAmmo) {
                             AudioManager.getInstance().playSoundEffect("shotgun.wav");
-                            shootSingleShot(mouseX, mouseY);
+                            shootSingleShot(aimTarget.x, aimTarget.y);
                             shotFired = true;
                         }
                         
@@ -689,18 +671,18 @@ public abstract class Player extends GameObject
                         if (hasTwelveAmmo) {
                             AudioManager.getInstance().playSoundEffect("shotgun.wav");
                             System.out.println("Firing twelve ammo");
-                        for (Enemy bullet : getShotgun().shootTwelveShot()) {
-                            map.addEnemy(bullet);
-                        }
-                        shotFired = true;
-                        // Applies recoil to the character
-                        applyRecoil(twelveAmmoRecoil, mouseX, mouseY);
+                            for (Enemy bullet : getShotgun().shootTwelveShot(aimTarget)) {
+                                map.addEnemy(bullet);
+                            }
+                            shotFired = true;
+                            // Applies recoil to the character
+                            applyRecoil(twelveAmmoRecoil, aimTarget.x, aimTarget.y);
                         }
                         break;
                     case "cannon":
                         if (hasCannonAmmo) {
                             AudioManager.getInstance().playSoundEffect("shotgun.wav");
-                            shootCannonBall(mouseX, mouseY);
+                            shootCannonBall(aimTarget.x, aimTarget.y);
                             shotFired = true;
                         }
                         break;

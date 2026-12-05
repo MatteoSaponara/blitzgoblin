@@ -1,13 +1,14 @@
 package Maps;
 
+import Engine.AudioManager;
 import EnhancedMapTiles.CannonAmmo;
 import EnhancedMapTiles.SingleAmmo;
 import EnhancedMapTiles.TwelveAmmo;
 import Level.EnhancedMapTile;
 import Tilesets.HellTileset;
-import java.awt.Color;
+
+import java.awt.*;
 import java.util.ArrayList;
-import Engine.AudioManager;
 
 
 public class level7 extends ThemedLevelMap {

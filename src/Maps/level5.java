@@ -1,32 +1,18 @@
 package Maps;
 
-import Enemies.BugEnemy;
-import Enemies.GoblinEnemy;
-import Enemies.HeroEnemy;
-import Enemies.Turret;
-import Enemies.CoinMimicEnemy;
-import Enemies.BlockMimicEnemy;
 import Enemies.GhostWalrus;
-import Enemies.ArmoredEnemy;
-import Enemies.Statlactite;
-import Engine.ImageLoader;
-import EnhancedMapTiles.Coin;
-import EnhancedMapTiles.EndLevelBox;
-import EnhancedMapTiles.HorizontalMovingPlatform;
-// Ammo pickup imports
-import EnhancedMapTiles.SingleAmmo;
-import EnhancedMapTiles.TwelveAmmo;
-import EnhancedMapTiles.CannonAmmo;
-import GameObject.Rectangle;
-import Level.*;
-import NPCs.Walrus;
+import Engine.AudioManager;
+import EnhancedMapTiles.*;
+import Level.Enemy;
+import Level.EnhancedMapTile;
+import Level.Map;
+import Level.NPC;
 import Tilesets.DungeonTileset;
 import Utils.Direction;
+
 import java.util.ArrayList;
-import Engine.AudioManager;
-import EnhancedMapTiles.InvisWall;
 
-
+// Ammo pickup imports
 
 
 public class level5 extends Map {

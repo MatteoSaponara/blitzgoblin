@@ -3,15 +3,14 @@ package Screens;
 import Engine.*;
 import Game.GameState;
 import Game.ScreenCoordinator;
-import Level.Map;
-import Maps.TitleScreenMapNewVersion;
 import SpriteFont.SpriteFont;
+
 import java.awt.*;
 
 // This class is for the credits screen
 public class HowToPlayScreen extends Screen {
     protected ScreenCoordinator screenCoordinator;
-    protected Map background;
+    protected TitleScreenBackground background;
     protected KeyLocker keyLocker = new KeyLocker();
     protected SpriteFont HTPLabel;
     protected SpriteFont ControlsLabel;
@@ -32,13 +31,12 @@ public class HowToPlayScreen extends Screen {
 
     public HowToPlayScreen(ScreenCoordinator screenCoordinator) {
         this.screenCoordinator = screenCoordinator;
-       this.background = new TitleScreenMapNewVersion();
     }
 
     @Override
     public void initialize() {
-        // setup graphics on screen (background map, spritefont text)
-        background.setAdjustCamera(false);
+        // setup graphics on screen (background image, spritefont text)
+        background = new TitleScreenBackground();
         HTPLabel = new SpriteFont("How to Play", 200, 305, Config.DEFAULT_FONT, 40, Color.white);
         ControlsLabel = new SpriteFont("Controls:", 100, 344, Config.DEFAULT_FONT, 30, Color.white);
         WControlsLabel = new SpriteFont("Jump: W or Space", 100, 374, Config.DEFAULT_FONT, 25, Color.white);
@@ -60,8 +58,6 @@ public class HowToPlayScreen extends Screen {
     }
 
     public void update() {
-        background.update(null);
-
         if (Keyboard.isKeyUp(Key.SPACE)) {
             keyLocker.unlockKey(Key.SPACE);
         }
@@ -73,21 +69,27 @@ public class HowToPlayScreen extends Screen {
     }
 
     public void draw(GraphicsHandler graphicsHandler) {
-        background.draw(graphicsHandler);
-        HTPLabel.draw(graphicsHandler);
-        ControlsLabel.draw(graphicsHandler);
-        WControlsLabel.draw(graphicsHandler);
-        AControlsLabel.draw(graphicsHandler);
-        SControlsLabel.draw(graphicsHandler);
-        DControlsLabel.draw(graphicsHandler);
-        SPControlsLabel.draw(graphicsHandler);
-        ATControlsLabel.draw(graphicsHandler);
-        XControlsLabel.draw(graphicsHandler);
-        OneControlsLabel.draw(graphicsHandler);
-        TyControlsLabel.draw(graphicsHandler);
-        TwoControlsLabel.draw(graphicsHandler);
-        ThreeControlsLabel.draw(graphicsHandler);
-        fullscreenControlsLabel.draw(graphicsHandler);
-        returnInstructionsLabel.draw(graphicsHandler);
+        boolean pixelGridEnabled = graphicsHandler.isPixelGridEnabled();
+        graphicsHandler.setPixelGridEnabled(false);
+        try {
+            background.draw(graphicsHandler);
+            HTPLabel.draw(graphicsHandler);
+            ControlsLabel.draw(graphicsHandler);
+            WControlsLabel.draw(graphicsHandler);
+            AControlsLabel.draw(graphicsHandler);
+            SControlsLabel.draw(graphicsHandler);
+            DControlsLabel.draw(graphicsHandler);
+            SPControlsLabel.draw(graphicsHandler);
+            ATControlsLabel.draw(graphicsHandler);
+            XControlsLabel.draw(graphicsHandler);
+            OneControlsLabel.draw(graphicsHandler);
+            TyControlsLabel.draw(graphicsHandler);
+            TwoControlsLabel.draw(graphicsHandler);
+            ThreeControlsLabel.draw(graphicsHandler);
+            fullscreenControlsLabel.draw(graphicsHandler);
+            returnInstructionsLabel.draw(graphicsHandler);
+        } finally {
+            graphicsHandler.setPixelGridEnabled(pixelGridEnabled);
+        }
     }
 }

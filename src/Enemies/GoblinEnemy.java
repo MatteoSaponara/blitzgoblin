@@ -2,7 +2,6 @@ package Enemies;
 
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
-import Engine.ScreenManager;
 import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
@@ -14,6 +13,7 @@ import Level.Player;
 import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
+
 import java.util.HashMap;
 
 public class GoblinEnemy extends Enemy implements IDamagable{

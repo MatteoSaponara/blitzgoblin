@@ -1,7 +1,7 @@
 package Utils;
 
 import java.awt.*;
-import java.awt.image.*;
+import java.awt.image.BufferedImage;
 
 // This class has some useful image methods that are used when loading in images to the game
 public class ImageUtils {

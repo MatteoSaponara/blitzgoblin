@@ -9,6 +9,7 @@ import Level.EnhancedMapTile;
 import Level.Player;
 import Level.TileType;
 import Utils.Point;
+
 import java.util.HashMap;
 
 public class InvisWall extends EnhancedMapTile {

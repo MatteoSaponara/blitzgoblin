@@ -6,8 +6,8 @@ import Engine.Keyboard;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
 import SpriteFont.SpriteFont;
-import java.awt.Color;
-import java.awt.Font;
+
+import java.awt.*;
 import java.util.HashMap;
 
 // This class is a base class for all npcs in the game -- all npcs should extend from it

@@ -4,8 +4,10 @@ import Level.Map;
 import Level.MapTile;
 import Tilesets.CommonEntityTileset;
 import Utils.Colors;
-import java.awt.*;
+
 import javax.swing.*;
+import java.awt.*;
+
 public class MapBuilder extends JPanel {
     private static Map map;
     private static MapTile[] currentEntityMapTiles;

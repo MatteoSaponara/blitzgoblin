@@ -1,44 +1,22 @@
 package Level;
 
-import Enemies.ArmoredEnemy;
-import Enemies.BlockMimicEnemy;
-import Enemies.BugEnemy;
-import Enemies.CoinMimicEnemy;
-import Enemies.GhostWalrus;
-import Enemies.GoblinEnemy;
-import Enemies.HeroEnemy;
-import Enemies.Turret;
-import Enemies.Statlactite;
-import Enemies.GhostWalrus;
-import Enemies.Lever;
-import Engine.Config;
+import Enemies.*;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
 import Engine.ScreenManager;
-import EnhancedMapTiles.CannonAmmo;
-import EnhancedMapTiles.Coin;
-import EnhancedMapTiles.EndLevelBox;
-import EnhancedMapTiles.DoorBlock;
-import EnhancedMapTiles.HorizontalMovingPlatform;
-import EnhancedMapTiles.SingleAmmo;
-import EnhancedMapTiles.TwelveAmmo;
+import EnhancedMapTiles.*;
 import GameObject.PhysicsParticle;
 import GameObject.Rectangle;
 import Tilesets.CommonEntityTileset;
 import Utils.Direction;
 import Utils.Point;
-import java.awt.Color;
+
+import java.awt.*;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayDeque;
-import java.lang.reflect.Array;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Scanner;
-import javax.swing.text.Position;
+import java.util.*;
 
 /*
     This class is for defining a map that is used for a specific level

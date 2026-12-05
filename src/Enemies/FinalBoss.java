@@ -6,22 +6,21 @@ import Engine.Config;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
 import EnhancedMapTiles.SlotMachineDisplay;
+import GameObject.*;
 import GameObject.Frame;
-import GameObject.ImageEffect;
-import GameObject.IntersectableRectangle;
 import GameObject.Rectangle;
-import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
 import Level.Enemy;
 import Level.MapEntityStatus;
 import Level.Player;
 import Utils.Direction;
 import Utils.Point;
-import java.awt.Color;
+
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class FinalBoss extends Enemy implements IDamagable {

@@ -3,9 +3,10 @@ package Level;
 import Engine.GraphicsHandler;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
+import Tilesets.CommonEntityTileset;
+
 import java.awt.image.BufferedImage;
 import java.util.Collections;
-import Tilesets.CommonEntityTileset;
 import java.util.HashMap;
 
 // Represents a map tile in a Map's tile map

@@ -1,24 +1,15 @@
 package Maps;
 
-import Enemies.BlockMimicEnemy;
-import Enemies.CoinMimicEnemy;
-import Enemies.GhostWalrus;
-import Enemies.GoblinEnemy;
-import Enemies.Turret;
+import Enemies.*;
+import Engine.AudioManager;
 import Engine.ImageLoader;
-import EnhancedMapTiles.Coin;
-import EnhancedMapTiles.EndLevelBox;
-import EnhancedMapTiles.HorizontalMovingPlatform;
-import EnhancedMapTiles.SingleAmmo;
-import EnhancedMapTiles.InvisWall;
+import EnhancedMapTiles.*;
 import GameObject.Rectangle;
 import Level.*;
 import Tilesets.CommonTileset;
 import Utils.Direction;
+
 import java.util.ArrayList;
-import Engine.AudioManager;
-
-
 
 
 public class level1 extends Map {

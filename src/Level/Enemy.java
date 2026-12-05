@@ -1,13 +1,12 @@
 package Level;
 
-import Engine.Config;
 import Engine.AudioManager;
 import Engine.GraphicsHandler;
 import GameObject.Frame;
 import GameObject.PhysicsParticle;
 import GameObject.SpriteSheet;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.HashMap;
 import java.util.concurrent.ThreadLocalRandom;
 

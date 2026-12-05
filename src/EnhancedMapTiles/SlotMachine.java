@@ -1,20 +1,17 @@
 package EnhancedMapTiles;
 
 import Builders.FrameBuilder;
-import Engine.AudioManager;
-import Engine.GraphicsHandler;
-import Engine.ImageLoader;
 import Enemies.GunPCannonBall;
 import Enemies.GunPOne;
 import Enemies.GunPTwelveShot;
+import Engine.AudioManager;
+import Engine.GraphicsHandler;
+import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
-import Level.EnhancedMapTile;
-import Level.Enemy;
-import Level.MapEntityStatus;
-import Level.Player;
-import Level.TileType;
+import Level.*;
 import Utils.Point;
+
 import java.util.HashMap;
 
 public class SlotMachine extends EnhancedMapTile {

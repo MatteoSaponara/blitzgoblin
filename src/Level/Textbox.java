@@ -2,6 +2,7 @@ package Level;
 
 import Engine.GraphicsHandler;
 import SpriteFont.SpriteFont;
+
 import java.awt.*;
 
 public class Textbox {

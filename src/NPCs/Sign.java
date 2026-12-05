@@ -1,10 +1,10 @@
 package NPCs;
 
 import Builders.FrameBuilder;
+import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
-import Engine.ImageLoader;
 import Level.NPC;
 import Utils.Point;
 

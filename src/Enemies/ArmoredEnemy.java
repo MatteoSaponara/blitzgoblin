@@ -5,8 +5,8 @@ import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
-import Interfaces.IDamagable;
 import Interfaces.IArmored;
+import Interfaces.IDamagable;
 import Level.Enemy;
 import Level.MapEntity;
 import Level.MapEntityStatus;
@@ -14,8 +14,8 @@ import Level.Player;
 import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
+
 import java.util.HashMap;
-import Enemies.DeathAnimEnemies;
 
 public class ArmoredEnemy extends Enemy implements IDamagable, IArmored {
     private static final float GRAVITY = 0.8f;

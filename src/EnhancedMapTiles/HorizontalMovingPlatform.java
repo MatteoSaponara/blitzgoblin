@@ -9,6 +9,7 @@ import Level.TileType;
 import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
+
 import java.awt.image.BufferedImage;
 
 // This class is for a horizontal moving platform

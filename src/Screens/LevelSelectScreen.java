@@ -3,9 +3,8 @@ package Screens;
 import Engine.*;
 import Game.GameState;
 import Game.ScreenCoordinator;
-import Level.Map;
-import Maps.TitleScreenMapNewVersion;
 import SpriteFont.SpriteFont;
+
 import java.awt.*;
 
 
@@ -22,7 +21,7 @@ public class LevelSelectScreen extends Screen {
 	protected SpriteFont NextPage;
     protected SpriteFont ReturnMenu;
     protected SpriteFont returnInstructionsLabel;
-    protected Map background;
+    protected TitleScreenBackground background;
     protected boolean downNavigationKeyLocked;
     protected boolean upNavigationKeyLocked;
     protected int pointerLocationX, pointerLocationY;
@@ -30,7 +29,6 @@ public class LevelSelectScreen extends Screen {
 
     public LevelSelectScreen(ScreenCoordinator screenCoordinator) {
         this.screenCoordinator = screenCoordinator;
-        this.background = new TitleScreenMapNewVersion();
     }
 
     @Override
@@ -59,8 +57,7 @@ public class LevelSelectScreen extends Screen {
         NextPage = new SpriteFont("Next Page", 200, 570, Config.DEFAULT_FONT, 30, Color.white);
 		NextPage.setOutlineColor(Color.black);
 		NextPage.setOutlineThickness(3);
-        background = new TitleScreenMapNewVersion();
-        background.setAdjustCamera(false);
+        background = new TitleScreenBackground();
         downNavigationKeyLocked = false;
         upNavigationKeyLocked = false;
         menuItemSelected = -1;
@@ -68,9 +65,6 @@ public class LevelSelectScreen extends Screen {
     }
 
     public void update() {
-        // update background map (to play tile animations)
-        background.update(null);
-
         boolean downPressed = Keyboard.isKeyDown(Key.DOWN, Key.S);
         boolean upPressed = Keyboard.isKeyDown(Key.UP, Key.W);
         if (!downPressed) {
@@ -145,19 +139,22 @@ public class LevelSelectScreen extends Screen {
      }
     
     public void draw(GraphicsHandler graphicsHandler) {
-        background.draw(graphicsHandler);
-        Title.draw(graphicsHandler);
-        Level.draw(graphicsHandler);
-        GamblingRoom.draw(graphicsHandler);
-        Level1.draw(graphicsHandler);
-        Level2.draw(graphicsHandler);
-		Level3.draw(graphicsHandler);
-		NextPage.draw(graphicsHandler);
-        returnInstructionsLabel.draw(graphicsHandler);
-        graphicsHandler.drawFilledRectangleWithBorder(pointerLocationX, pointerLocationY, 20, 20, new Color(255, 255, 255), Color.black, 2); //new Color(49, 207, 240), Color.black, 2);
+         boolean pixelGridEnabled = graphicsHandler.isPixelGridEnabled();
+         graphicsHandler.setPixelGridEnabled(false);
+         try {
+             background.draw(graphicsHandler);
+             Title.draw(graphicsHandler);
+             Level.draw(graphicsHandler);
+             GamblingRoom.draw(graphicsHandler);
+             Level1.draw(graphicsHandler);
+             Level2.draw(graphicsHandler);
+             Level3.draw(graphicsHandler);
+             NextPage.draw(graphicsHandler);
+             returnInstructionsLabel.draw(graphicsHandler);
+             graphicsHandler.drawFilledRectangleWithBorder(pointerLocationX, pointerLocationY, 20, 20, new Color(255, 255, 255), Color.black, 2); //new Color(49, 207, 240), Color.black, 2);
+         } finally {
+             graphicsHandler.setPixelGridEnabled(pixelGridEnabled);
+         }
     }
      
-    @Override public Level.Map hasMap(){
-        return this.background;
-    }
 }

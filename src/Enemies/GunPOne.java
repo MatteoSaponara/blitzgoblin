@@ -2,12 +2,11 @@ package Enemies;
 
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
-import Engine.Mouse;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
+import Interfaces.IArmored;
 import Interfaces.IBullet;
 import Interfaces.IDamagable;
-import Interfaces.IArmored;
 import Level.Enemy;
 import Level.MapEntity;
 import Level.MapEntityStatus;

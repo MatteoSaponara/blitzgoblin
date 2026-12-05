@@ -1,22 +1,17 @@
 package Enemies;
 
 import Builders.FrameBuilder;
-import Engine.ImageLoader;
+import Engine.AudioManager;
 import Engine.GamePanel;
+import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
-import Level.Enemy;
-import Level.Map;
-import Level.MapEntityStatus;
-import Level.MapTile;
-import Level.Player;
-import Level.TileType;
+import Level.*;
 import Tilesets.DungeonTileset;
 import Tilesets.HellTileset;
 import Utils.Direction;
 import Utils.Point;
-import Engine.AudioManager;
 
 import java.awt.image.BufferedImage;
 import java.util.HashMap;

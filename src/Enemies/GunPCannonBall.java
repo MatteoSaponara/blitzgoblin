@@ -2,7 +2,6 @@ package Enemies;
 
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
-import Engine.Mouse;
 import GameObject.Frame;
 import GameObject.SpriteSheet;
 import Interfaces.IBullet;

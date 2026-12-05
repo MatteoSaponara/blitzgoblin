@@ -1,8 +1,9 @@
 package MapEditor;
 
 import Level.MapTile;
-import java.awt.*;
+
 import javax.swing.*;
+import java.awt.*;
 
 public class EditorMainPanel extends JPanel {
     private EditorControlPanel editorControlPanel;

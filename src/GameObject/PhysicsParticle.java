@@ -3,7 +3,7 @@ package GameObject;
 import Engine.Config;
 import Engine.GraphicsHandler;
 
-import java.awt.Color;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 
 /**

@@ -1,8 +1,9 @@
 package MapEditor;
 
 import Level.Map;
-import java.util.ArrayList;
+
 import javax.swing.*;
+import java.util.ArrayList;
 
 public interface EditorControlPanelInterface  {
     ArrayList<String> mapNames = null;

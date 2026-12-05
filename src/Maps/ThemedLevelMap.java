@@ -5,6 +5,7 @@ import EnhancedMapTiles.EndLevelBox;
 import Level.EnhancedMapTile;
 import Level.Map;
 import Level.Tileset;
+
 import java.util.ArrayList;
 
 abstract class ThemedLevelMap extends Map {

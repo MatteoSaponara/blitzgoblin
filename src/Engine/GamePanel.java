@@ -1,13 +1,14 @@
 package Engine;
 
-import GameObject.Rectangle;
 import Game.GameState;
 import Game.ScreenCoordinator;
+import GameObject.Rectangle;
 import SpriteFont.SpriteFont;
 import Utils.Colors;
+
+import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import javax.swing.*;
 
 
 /*

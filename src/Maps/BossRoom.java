@@ -2,14 +2,15 @@ package Maps;
 
 import Enemies.FinalBoss;
 import Engine.AudioManager;
+import EnhancedMapTiles.InvisWall;
 import Level.Enemy;
 import Level.EnhancedMapTile;
 import Level.Map;
 import Level.NPC;
 import Tilesets.GamblingTileset;
 import Utils.Point;
+
 import java.util.ArrayList;
-import EnhancedMapTiles.InvisWall;
 
 
 public class BossRoom extends Map {

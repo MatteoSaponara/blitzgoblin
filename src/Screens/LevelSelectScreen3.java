@@ -3,9 +3,8 @@ package Screens;
 import Engine.*;
 import Game.GameState;
 import Game.ScreenCoordinator;
-import Level.Map;
-import Maps.TitleScreenMapNewVersion;
 import SpriteFont.SpriteFont;
+
 import java.awt.*;
 
 
@@ -19,7 +18,7 @@ public class LevelSelectScreen3 extends Screen {
 	protected SpriteFont BossRoom;
     protected SpriteFont ReturnMenu;
     protected SpriteFont returnInstructionsLabel;
-    protected Map background;
+    protected TitleScreenBackground background;
     protected boolean downNavigationKeyLocked;
     protected boolean upNavigationKeyLocked;
     protected int pointerLocationX, pointerLocationY;
@@ -46,8 +45,7 @@ public class LevelSelectScreen3 extends Screen {
         BossRoom = new SpriteFont("Boss Room", 200, 456, Config.DEFAULT_FONT, 30, Color.white);
 		BossRoom.setOutlineColor(Color.black);
 		BossRoom.setOutlineThickness(3);
-        background = new TitleScreenMapNewVersion();
-        background.setAdjustCamera(false);
+        background = new TitleScreenBackground();
         downNavigationKeyLocked = false;
         upNavigationKeyLocked = false;
         menuItemSelected = -1;
@@ -55,9 +53,6 @@ public class LevelSelectScreen3 extends Screen {
     }
 
     public void update() {
-        // update background map (to play tile animations)
-        background.update(null);
-
         boolean downPressed = Keyboard.isKeyDown(Key.DOWN, Key.S);
         boolean upPressed = Keyboard.isKeyDown(Key.UP, Key.W);
         if (!downPressed) {
@@ -117,12 +112,18 @@ public class LevelSelectScreen3 extends Screen {
      }
 
     public void draw(GraphicsHandler graphicsHandler) {
-        background.draw(graphicsHandler);
-        Title.draw(graphicsHandler);
-        Back.draw(graphicsHandler);
-        Level8.draw(graphicsHandler);
-		BossRoom.draw(graphicsHandler);
-        returnInstructionsLabel.draw(graphicsHandler);
-        graphicsHandler.drawFilledRectangleWithBorder(pointerLocationX, pointerLocationY, 20, 20, new Color(255, 255, 255), Color.black, 2); //new Color(49, 207, 240), Color.black, 2);
+         boolean pixelGridEnabled = graphicsHandler.isPixelGridEnabled();
+         graphicsHandler.setPixelGridEnabled(false);
+         try {
+             background.draw(graphicsHandler);
+             Title.draw(graphicsHandler);
+             Back.draw(graphicsHandler);
+             Level8.draw(graphicsHandler);
+             BossRoom.draw(graphicsHandler);
+             returnInstructionsLabel.draw(graphicsHandler);
+             graphicsHandler.drawFilledRectangleWithBorder(pointerLocationX, pointerLocationY, 20, 20, new Color(255, 255, 255), Color.black, 2); //new Color(49, 207, 240), Color.black, 2);
+         } finally {
+             graphicsHandler.setPixelGridEnabled(pixelGridEnabled);
+         }
     }
 }

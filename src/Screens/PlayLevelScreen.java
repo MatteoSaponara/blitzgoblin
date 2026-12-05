@@ -1,15 +1,7 @@
 package Screens;
 
 import Enemies.FinalBoss;
-import Engine.AudioManager;
-import Engine.GamePanel;
-import Engine.GraphicsHandler;
-import Engine.ImageLoader;
-import Engine.Key;
-import Engine.KeyLocker;
-import Engine.Keyboard;
-import Engine.Screen;
-import Engine.ScreenManager;
+import Engine.*;
 import Game.GameState;
 import Game.ScreenCoordinator;
 import Level.Enemy;
@@ -20,9 +12,8 @@ import Maps.BossRoom;
 import Maps.GamblingRoom;
 import Maps.level4;
 import Players.Cat;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
+
+import java.awt.*;
 import java.awt.image.BufferedImage;
 
 

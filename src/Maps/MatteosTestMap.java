@@ -10,6 +10,7 @@ import Level.*;
 import NPCs.Walrus;
 import Tilesets.CommonTileset;
 import Utils.Direction;
+
 import java.util.ArrayList;
 
 public class MatteosTestMap extends Map{

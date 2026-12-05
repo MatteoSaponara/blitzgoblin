@@ -3,11 +3,12 @@ package MapEditor;
 import Level.Map;
 import Tilesets.CommonEntityTileset;
 import Utils.Colors;
+
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
-import javax.swing.*;
 
 public class EditorEntityControlPanel extends JPanel implements EditorControlPanelInterface { 
     private ArrayList<String> mapNames;

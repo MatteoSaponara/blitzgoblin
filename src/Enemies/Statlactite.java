@@ -10,8 +10,8 @@ import Level.MapEntityStatus;
 import Level.Player;
 import Utils.Direction;
 import Utils.Point;
+
 import java.util.HashMap;
-import Interfaces.IDamagable;
 
 
 public class Statlactite extends Enemy{

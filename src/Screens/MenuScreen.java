@@ -3,14 +3,12 @@ package Screens;
 import Engine.*;
 import Game.GameState;
 import Game.ScreenCoordinator;
-import Level.Map;
-import Maps.TitleScreenMapNewVersion;
 import SpriteFont.SpriteFont;
+
 import java.awt.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.concurrent.ThreadLocalRandom;
-import Engine.AudioManager;
 
 
 // This is the class for the main menu screen
@@ -37,7 +35,7 @@ public class MenuScreen extends Screen {
     protected SpriteFont backOption;
     protected SpriteFont splashText;
     protected SpriteFont warning;
-    protected Map background;
+    protected TitleScreenBackground background;
     protected boolean downNavigationKeyLocked;
     protected boolean upNavigationKeyLocked;
     protected int splashTextRotationFrame;
@@ -48,7 +46,6 @@ public class MenuScreen extends Screen {
 
     public MenuScreen(ScreenCoordinator screenCoordinator) {
         this.screenCoordinator = screenCoordinator;
-        this.background = new TitleScreenMapNewVersion();
     }
     private static Font customFont;
 
@@ -104,8 +101,7 @@ public class MenuScreen extends Screen {
 		splashText = new SpriteFont(splashTextValue, 0, 330,
 		        Config.DEFAULT_FONT, 28, new Color(255, 220, 80));
 
-		background = new TitleScreenMapNewVersion();
-		background.setAdjustCamera(false);
+		background = new TitleScreenBackground();
         downNavigationKeyLocked = false;
         upNavigationKeyLocked = false;
 		splashTextRotationFrame = 0;
@@ -116,9 +112,6 @@ public class MenuScreen extends Screen {
     }
 
     public void update() {
-        // update background map (to play tile animations)
-        background.update(null);
-        
         splashTextRotationFrame++;
 
 
@@ -215,28 +208,32 @@ public class MenuScreen extends Screen {
     }
     
     public void draw(GraphicsHandler graphicsHandler) {
-        background.draw(graphicsHandler);
-        int splashTextWidth = graphicsHandler.getGraphics().getFontMetrics(splashText.getFont())
-                .stringWidth(splashText.getText());
-        splashText.setX((Config.GAME_WINDOW_WIDTH - splashTextWidth) / 2f + 155);
-        float rotationDegrees = (float) (Math.sin(splashTextRotationFrame * 0.05) * 5);
-        splashText.drawRotated(graphicsHandler, rotationDegrees);
-        if (settingsMenuOpen) {
-            settingsTitle.draw(graphicsHandler);
-            debugCountersOption.draw(graphicsHandler);
-            showHitboxesOption.draw(graphicsHandler);
-            backOption.draw(graphicsHandler);
-        } else {
-            playGame.draw(graphicsHandler);
-            howToPlay.draw(graphicsHandler);
-            levelSelect.draw(graphicsHandler);
-            credits.draw(graphicsHandler);
-            settings.draw(graphicsHandler);
-        }
+        boolean pixelGridEnabled = graphicsHandler.isPixelGridEnabled();
+        graphicsHandler.setPixelGridEnabled(false);
+        try {
+            background.draw(graphicsHandler);
+            int splashTextWidth = graphicsHandler.getGraphics().getFontMetrics(splashText.getFont())
+                    .stringWidth(splashText.getText());
+            splashText.setX((Config.GAME_WINDOW_WIDTH - splashTextWidth) / 2f + 155);
+            float rotationDegrees = (float) (Math.sin(splashTextRotationFrame * 0.05) * 5);
+            splashText.drawRotated(graphicsHandler, rotationDegrees);
+            if (settingsMenuOpen) {
+                settingsTitle.draw(graphicsHandler);
+                debugCountersOption.draw(graphicsHandler);
+                showHitboxesOption.draw(graphicsHandler);
+                backOption.draw(graphicsHandler);
+            } else {
+                playGame.draw(graphicsHandler);
+                howToPlay.draw(graphicsHandler);
+                levelSelect.draw(graphicsHandler);
+                credits.draw(graphicsHandler);
+                settings.draw(graphicsHandler);
+            }
 
-        graphicsHandler.drawFilledRectangleWithBorder(pointerLocationX, pointerLocationY, 20, 20, new Color(255, 255, 255), Color.black, 2); //new Color(49, 207, 240), Color.black, 2);
+            graphicsHandler.drawFilledRectangleWithBorder(pointerLocationX, pointerLocationY, 20, 20, new Color(255, 255, 255), Color.black, 2); //new Color(49, 207, 240), Color.black, 2);
+        } finally {
+            graphicsHandler.setPixelGridEnabled(pixelGridEnabled);
+        }
     }
-    @Override public Level.Map hasMap(){
-        return this.background;
-    }
+
 }

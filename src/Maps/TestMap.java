@@ -1,14 +1,11 @@
 package Maps;
 
-import Enemies.BugEnemy;
-import Enemies.CoinMimicEnemy;
-import Enemies.GhostWalrus;
-import Enemies.GoblinEnemy;
-import Enemies.HeroEnemy;
-import Enemies.Turret;
+import Enemies.*;
 import Engine.AudioManager;
 import Engine.ImageLoader;
-import EnhancedMapTiles.*;
+import EnhancedMapTiles.Coin;
+import EnhancedMapTiles.EndLevelBox;
+import EnhancedMapTiles.HorizontalMovingPlatform;
 import GameObject.Rectangle;
 import Level.*;
 import NPCs.CrouchSign;
@@ -16,8 +13,8 @@ import NPCs.HealthPickupSign;
 import NPCs.Walrus;
 import Tilesets.CommonTileset;
 import Utils.Direction;
-import java.util.ArrayList;
 
+import java.util.ArrayList;
 
 
 // Represents a test map to be used in a level

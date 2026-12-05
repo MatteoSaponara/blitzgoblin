@@ -1,16 +1,17 @@
 package Maps;
 
-import EnhancedMapTiles.EndLevelBox;
-import EnhancedMapTiles.SlotMachine;
 import Engine.AudioManager;
+import EnhancedMapTiles.EndLevelBox;
+import EnhancedMapTiles.InvisWall;
+import EnhancedMapTiles.SlotMachine;
 import Level.Enemy;
 import Level.EnhancedMapTile;
 import Level.Map;
 import Level.NPC;
-import Tilesets.GamblingTileset;
-import java.util.ArrayList;
-import EnhancedMapTiles.InvisWall;
 import NPCs.GamblingSign;
+import Tilesets.GamblingTileset;
+
+import java.util.ArrayList;
 
 public class GamblingRoom extends Map {
 

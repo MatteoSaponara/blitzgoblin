@@ -1,17 +1,16 @@
 package Enemies;
 
-import Interfaces.IDamagable;
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
-import Level.MapEntity;
+import Interfaces.IDamagable;
+import Level.Enemy;
 import Level.MapEntityStatus;
 import Level.Player;
 import Utils.Direction;
 import Utils.Point;
-import Level.Enemy;
 
 import java.util.HashMap;
 

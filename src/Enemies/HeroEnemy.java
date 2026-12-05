@@ -9,13 +9,12 @@ import GameObject.SpriteSheet;
 import Interfaces.IDamagable;
 import Level.Enemy;
 import Level.MapEntity;
-import Level.MapEntityStatus;
 import Level.Player;
 import Utils.AirGroundState;
 import Utils.Direction;
 import Utils.Point;
+
 import java.util.HashMap;
-import Interfaces.IDamagable;
 
 // This class is for the hero enemy
 // 

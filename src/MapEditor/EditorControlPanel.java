@@ -4,6 +4,8 @@ import Level.Map;
 import Level.MapFileStorage;
 import Level.MapTile;
 import Utils.Colors;
+
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -12,7 +14,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import javax.swing.*;
 
 public class EditorControlPanel extends JPanel implements EditorControlPanelInterface {
     private ArrayList<String> mapNames;

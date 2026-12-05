@@ -4,6 +4,7 @@ import Engine.ScreenManager;
 import GameObject.Frame;
 import GameObject.GameObject;
 import GameObject.SpriteSheet;
+
 import java.util.HashMap;
 
 // This class represents a map entity, which is any "entity" on a map besides the player

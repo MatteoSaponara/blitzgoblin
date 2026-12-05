@@ -3,16 +3,15 @@ package Screens;
 import Engine.*;
 import Game.GameState;
 import Game.ScreenCoordinator;
-import Level.Map;
-import Maps.TitleScreenMapNewVersion;
 import SpriteFont.SpriteFont;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
 // This class is for the credits screen
 public class CreditsScreen extends Screen {
     protected ScreenCoordinator screenCoordinator;
-    protected Map background;
+    protected TitleScreenBackground background;
     protected KeyLocker keyLocker = new KeyLocker();
     protected SpriteFont creditsLabel;
     protected SpriteFont createdByLabel;
@@ -34,9 +33,8 @@ public class CreditsScreen extends Screen {
 
     @Override
     public void initialize() {
-        // setup graphics on screen (background map, spritefont text)
-        background = new TitleScreenMapNewVersion();
-        background.setAdjustCamera(false);
+        // setup graphics on screen (background image, spritefont text)
+        background = new TitleScreenBackground();
         creditsLabel = new SpriteFont("Credits", 15, 310, Config.DEFAULT_FONT, 30, Color.white);
         createdByLabel = new SpriteFont("Created by Aggro Range", 100, 375, Config.DEFAULT_FONT, 25, Color.white);
         programmers = new SpriteFont("Programmers", 85, 420, Config.DEFAULT_FONT, 20, Color.white);
@@ -54,8 +52,6 @@ public class CreditsScreen extends Screen {
     }
 
     public void update() {
-        background.update(null);
-
         if (Keyboard.isKeyUp(Key.SPACE)) {
             keyLocker.unlockKey(Key.SPACE);
         }
@@ -65,23 +61,26 @@ public class CreditsScreen extends Screen {
             screenCoordinator.setGameState(GameState.MENU);
         }
     }
-    @Override public Level.Map hasMap(){
-        return this.background;
-    }
     public void draw(GraphicsHandler graphicsHandler) {
-        background.draw(graphicsHandler);
-        creditsLabel.draw(graphicsHandler);
-        createdByLabel.draw(graphicsHandler);
-        programmers.draw(graphicsHandler);
-        scrumMasters.draw(graphicsHandler);
-        declan.draw(graphicsHandler);
-        aiden.draw(graphicsHandler);
-        sawyer.draw(graphicsHandler);
-        liam.draw(graphicsHandler);
-        matteo.draw(graphicsHandler);
-        isaias.draw(graphicsHandler);
-        luke.draw(graphicsHandler);
-        returnInstructionsLabel.draw(graphicsHandler);
-        graphicsHandler.drawImage(OkayScale, 450, 350, 300, 200);
+        boolean pixelGridEnabled = graphicsHandler.isPixelGridEnabled();
+        graphicsHandler.setPixelGridEnabled(false);
+        try {
+            background.draw(graphicsHandler);
+            creditsLabel.draw(graphicsHandler);
+            createdByLabel.draw(graphicsHandler);
+            programmers.draw(graphicsHandler);
+            scrumMasters.draw(graphicsHandler);
+            declan.draw(graphicsHandler);
+            aiden.draw(graphicsHandler);
+            sawyer.draw(graphicsHandler);
+            liam.draw(graphicsHandler);
+            matteo.draw(graphicsHandler);
+            isaias.draw(graphicsHandler);
+            luke.draw(graphicsHandler);
+            returnInstructionsLabel.draw(graphicsHandler);
+            graphicsHandler.drawImage(OkayScale, 450, 350, 300, 200);
+        } finally {
+            graphicsHandler.setPixelGridEnabled(pixelGridEnabled);
+        }
     }
 }

@@ -5,7 +5,8 @@ import EnhancedMapTiles.SingleAmmo;
 import EnhancedMapTiles.TwelveAmmo;
 import Level.EnhancedMapTile;
 import Tilesets.HellTileset;
-import java.awt.Color;
+
+import java.awt.*;
 import java.util.ArrayList;
 
 public class level8 extends ThemedLevelMap {

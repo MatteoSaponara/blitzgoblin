@@ -1,19 +1,15 @@
 package Level;
 
 import Builders.FrameBuilder;
-import Enemies.GunPOne;
 import Enemies.GunPTwelveShot;
 import Engine.GraphicsHandler;
 import Engine.ImageLoader;
 import Engine.Mouse;
+import GameObject.*;
 import GameObject.Frame;
-import GameObject.GameObject;
-import GameObject.ImageEffect;
-import GameObject.PhysicsParticle;
-import GameObject.SpriteSheet;
 import Utils.Point;
-import java.awt.Color;
-import java.awt.Graphics2D;
+
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.util.HashMap;
@@ -101,30 +97,36 @@ public class Shotgun extends GameObject {
         advanceShotAnimation();
         updateCurrentFrame();
     }
-    public GunPTwelveShot[] shootTwelveShot(){
+    public Point getAimTargetPosition() {
+        float[] barrelPosition = getCurrentGunBarrelEndPixelPosition();
+        double targetDistance = 3000;
+        return new Point(
+                barrelPosition[0] + (float) (Math.cos(previousGunAimAngle) * targetDistance),
+                barrelPosition[1] - (float) (Math.sin(previousGunAimAngle) * targetDistance));
+    }
+
+    public GunPTwelveShot[] shootTwelveShot(Point aimTarget){
         double angleBetweenShotgunProjectiles = Math.toRadians(8f);
 
-        float mouseX = Mouse.getGameMouseX() + map.getCamera().getLocation().x;
-		float mouseY = Mouse.getGameMouseY() + map.getCamera().getLocation().y;
-        double originalAngleFromGunBarrelToMouse = Math.atan2(mouseY - getCurrentGunBarrelEndPixelPosition()[1]
-        , mouseX - getCurrentGunBarrelEndPixelPosition()[0]);
-        System.err.println("originalAngleFromGunBarrelToMouse: "+originalAngleFromGunBarrelToMouse);
-        double hypotenuse = Math.sqrt(Math.pow(mouseX - getCurrentGunBarrelEndPixelPosition()[0], 2)
-        +Math.pow(mouseY - getCurrentGunBarrelEndPixelPosition()[1], 2));
+        float[] barrelPosition = getCurrentGunBarrelEndPixelPosition();
+        double originalAngleFromGunBarrelToTarget = Math.atan2(
+                aimTarget.y - barrelPosition[1],
+                aimTarget.x - barrelPosition[0]);
+        double hypotenuse = Math.hypot(
+                aimTarget.x - barrelPosition[0],
+                aimTarget.y - barrelPosition[1]);
 
         GunPTwelveShot[] output = new GunPTwelveShot[12]; //projectile amount
         float currentAngle = (float)Math.toRadians(1f);
         for (int i = 0; i < output.length/2; i++) {
             output[i*2] = new GunPTwelveShot(
-                            new Point(this.getCurrentGunBarrelEndPixelPosition()[0],
-                                    this.getCurrentGunBarrelEndPixelPosition()[1]),
-                            (float)(mouseX + (hypotenuse * Math.cos((originalAngleFromGunBarrelToMouse-currentAngle)%(2*Math.PI)))),
-                            (float)(mouseY + (hypotenuse * Math.sin((originalAngleFromGunBarrelToMouse-currentAngle)%(2*Math.PI)))));
+                            new Point(barrelPosition[0], barrelPosition[1]),
+                            (float)(aimTarget.x + (hypotenuse * Math.cos((originalAngleFromGunBarrelToTarget-currentAngle)%(2*Math.PI)))),
+                            (float)(aimTarget.y + (hypotenuse * Math.sin((originalAngleFromGunBarrelToTarget-currentAngle)%(2*Math.PI)))));
             output[i*2 + 1] = new GunPTwelveShot(
-                            new Point(this.getCurrentGunBarrelEndPixelPosition()[0],
-                                    this.getCurrentGunBarrelEndPixelPosition()[1]),
-                            (float)(mouseX + (hypotenuse * Math.cos((originalAngleFromGunBarrelToMouse+currentAngle)%(2*Math.PI)))),
-                            (float)(mouseY + (hypotenuse * Math.sin((originalAngleFromGunBarrelToMouse+currentAngle)%(2*Math.PI)))));
+                            new Point(barrelPosition[0], barrelPosition[1]),
+                            (float)(aimTarget.x + (hypotenuse * Math.cos((originalAngleFromGunBarrelToTarget+currentAngle)%(2*Math.PI)))),
+                            (float)(aimTarget.y + (hypotenuse * Math.sin((originalAngleFromGunBarrelToTarget+currentAngle)%(2*Math.PI)))));
             currentAngle += angleBetweenShotgunProjectiles; //angle degrees of angles between diverging projectiles
         }
         return output;
@@ -136,10 +138,9 @@ public class Shotgun extends GameObject {
         }
 
         float[] muzzlePosition = getCurrentGunBarrelEndPixelPosition();
-        float targetX = Mouse.getGameMouseX() + map.getCamera().getX();
-        float targetY = Mouse.getGameMouseY() + map.getCamera().getY();
-        float directionX = targetX - muzzlePosition[0];
-        float directionY = targetY - muzzlePosition[1];
+        Point aimTarget = getAimTargetPosition();
+        float directionX = aimTarget.x - muzzlePosition[0];
+        float directionY = aimTarget.y - muzzlePosition[1];
         float directionLength = (float) Math.hypot(directionX, directionY);
         if (directionLength == 0) {
             return;

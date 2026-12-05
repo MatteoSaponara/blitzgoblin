@@ -5,24 +5,8 @@ import Engine.DefaultScreen;
 import Engine.GraphicsHandler;
 import Engine.Screen;
 import Level.Player;
-import Maps.BossRoom;
-import Maps.GamblingRoom;
-import Maps.TestMap;
-import Maps.level1;
-import Maps.level2;
-import Maps.level3;
-import Maps.level4;
-import Maps.level5;
-import Maps.level6;
-import Maps.level7;
-import Maps.level8;
-import Screens.CreditsScreen;
-import Screens.HowToPlayScreen;
-import Screens.LevelSelectScreen;
-import Screens.LevelSelectScreen2;
-import Screens.LevelSelectScreen3;
-import Screens.MenuScreen;
-import Screens.PlayLevelScreen;
+import Maps.*;
+import Screens.*;
 
 public class ScreenCoordinator extends Screen {
     protected Screen currentScreen = new DefaultScreen();

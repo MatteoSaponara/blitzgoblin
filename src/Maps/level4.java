@@ -1,27 +1,12 @@
 package Maps;
 
-import Enemies.ArmoredEnemy;
-import Enemies.BlockMimicEnemy;
-import Enemies.CoinMimicEnemy;
-import Enemies.GhostWalrus;
-import Enemies.GoblinEnemy;
-import Enemies.Lever;
-import Enemies.Statlactite;
-import Enemies.Turret;
+import Enemies.*;
 import Engine.AudioManager;
-import EnhancedMapTiles.CannonAmmo;
-import EnhancedMapTiles.Coin;
-import EnhancedMapTiles.DoorBlock;
-import EnhancedMapTiles.EndLevelBox;
-import EnhancedMapTiles.SingleAmmo;
-import EnhancedMapTiles.TwelveAmmo;
-import Level.Enemy;
-import Level.EnhancedMapTile;
-import Level.Map;
-import Level.NPC;
-import Level.TileType;
+import EnhancedMapTiles.*;
+import Level.*;
 import Tilesets.DungeonTileset;
 import Utils.Direction;
+
 import java.util.ArrayList;
 
 public class level4 extends Map {

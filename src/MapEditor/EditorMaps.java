@@ -1,19 +1,8 @@
 package MapEditor;
 
 import Level.Map;
-import Maps.BossRoom;
-import Maps.GamblingRoom;
-import Maps.MatteosTestMap;
-import Maps.TestMap;
-import Maps.TestMapBackup;
-import Maps.TitleScreenMap;
-import Maps.TitleScreenMapNewVersion;
-import Maps.level1;
-import Maps.level2;
-import Maps.level3;
-import Maps.level4;
-import Maps.level5;
-import Maps.level7;
+import Maps.*;
+
 import java.util.ArrayList;
 
 public class EditorMaps {

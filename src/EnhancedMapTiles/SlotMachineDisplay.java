@@ -5,8 +5,8 @@ import Engine.GraphicsHandler;
 import Engine.ImageLoader;
 import GameObject.ImageEffect;
 import Level.Player;
-import java.awt.Color;
-import java.awt.Font;
+
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Collections;
 import java.util.Set;

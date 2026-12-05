@@ -1,6 +1,7 @@
 package Engine;
 
 import GameObject.ImageEffect;
+
 import java.awt.*;
 import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
@@ -481,6 +482,11 @@ public class GraphicsHandler {
     }
 
     public void drawString(String text, int x, int y, Font font, Color color, float rotationDegrees) {
+        if (!pixelGridEnabled) {
+            drawStringDirect(text, x, y, font, color, rotationDegrees);
+            return;
+        }
+
         ensurePixelBuffer();
         Font oldFont = pixelGraphics.getFont();
         Color oldColor = pixelGraphics.getColor();
@@ -509,6 +515,29 @@ public class GraphicsHandler {
         pixelLayerDirty = true;
     }
 
+    private void drawStringDirect(String text, int x, int y, Font font, Color color, float rotationDegrees) {
+        flushPixelLayer();
+        Font oldFont = g.getFont();
+        Color oldColor = g.getColor();
+        AffineTransform oldTransform = rotationDegrees == 0 ? null : g.getTransform();
+
+        g.setFont(font);
+        g.setColor(color);
+        if (rotationDegrees != 0) {
+            FontMetrics metrics = g.getFontMetrics();
+            g.rotate(Math.toRadians(rotationDegrees),
+                    x + metrics.stringWidth(text) / 2.0,
+                    y + (metrics.getDescent() - metrics.getAscent()) / 2.0);
+        }
+        g.drawString(text, x, y);
+
+        if (oldTransform != null) {
+            g.setTransform(oldTransform);
+        }
+        g.setFont(oldFont);
+        g.setColor(oldColor);
+    }
+
     private static Font toPixelFont(Font font) {
         return font.deriveFont(font.getSize2D() / Config.PIXEL_SCALE);
     }
@@ -519,6 +548,11 @@ public class GraphicsHandler {
 
     // https://stackoverflow.com/a/35222059 and https://stackoverflow.com/a/31831120
     public void drawStringWithOutline(String text, int x, int y, Font font, Color textColor, Color outlineColor, float outlineThickness) {
+        if (!pixelGridEnabled) {
+            drawStringWithOutlineDirect(text, x, y, font, textColor, outlineColor, outlineThickness);
+            return;
+        }
+
         ensurePixelBuffer();
         Color originalColor = pixelGraphics.getColor();
         Stroke originalStroke = pixelGraphics.getStroke();
@@ -552,5 +586,28 @@ public class GraphicsHandler {
         pixelGraphics.setFont(originalFont);
         pixelGraphics.setRenderingHints(originalHints);
         pixelLayerDirty = true;
+    }
+
+    private void drawStringWithOutlineDirect(String text, int x, int y, Font font,
+                                             Color textColor, Color outlineColor, float outlineThickness) {
+        flushPixelLayer();
+        Color originalColor = g.getColor();
+        Stroke originalStroke = g.getStroke();
+        Font originalFont = g.getFont();
+        g.setFont(font);
+
+        GlyphVector glyphVector = font.createGlyphVector(g.getFontRenderContext(), text);
+        Shape textShape = glyphVector.getOutline(x, y);
+        if (outlineThickness > 0) {
+            g.setStroke(new BasicStroke(outlineThickness, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(outlineColor);
+            g.draw(textShape);
+        }
+        g.setColor(textColor);
+        g.fill(textShape);
+
+        g.setColor(originalColor);
+        g.setStroke(originalStroke);
+        g.setFont(originalFont);
     }
 }

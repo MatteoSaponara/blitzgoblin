@@ -1,22 +1,18 @@
 package Enemies;
+
 import Builders.FrameBuilder;
 import Engine.AudioManager;
 import Engine.ImageLoader;
+import EnhancedMapTiles.DoorBlock;
 import GameObject.Frame;
-import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
-import Level.MapEntity;
-import Level.MapEntityStatus;
-import Level.Player;
-import Utils.Direction;
-import Utils.Point;
+import Interfaces.IDamagable;
 import Level.Enemy;
+import Level.EnhancedMapTile;
+import Utils.Point;
+
 import java.util.ArrayList;
 import java.util.HashMap;
-import EnhancedMapTiles.DoorBlock;
-
-import Level.EnhancedMapTile;
-import Interfaces.IDamagable;
 
 public class Lever extends Enemy implements IDamagable{
     protected Point startLocation;

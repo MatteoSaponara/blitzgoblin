@@ -1,7 +1,6 @@
 package EnhancedMapTiles;
 
 import Builders.FrameBuilder;
-import Engine.Config;
 import Engine.ImageLoader;
 import GameObject.Frame;
 import GameObject.PhysicsParticle;
@@ -12,7 +11,7 @@ import Level.Player;
 import Level.TileType;
 import Utils.Point;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.HashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
